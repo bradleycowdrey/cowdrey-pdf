@@ -100,153 +100,312 @@ const fontkit = require(path.join(NM, '@pdf-lib/fontkit'));
 const GF = (fam, file) => fs.readFileSync(path.join(NM, '@expo-google-fonts', fam, file));
 const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 const W = 612, H = 792;
-// The dates in the documents. The Mac shows its menu bar's clock (Wed Nov 25 2026), so there no document is dated
-// after it: the review is of 2025, the form and the letters are from November 2026. The iPhone and iPad show no date
-// and keep their documents as they were.
-const DATES = {
-  device: { year: 2026, published: 'March 2027', season: 2027, signed: '2 March 2027', letter: '4 February 2027', until: 'January 2027', scan: '10 February 2027', paid: '12 FEB 2027', pack: 'Board pack 2027' },
-  mac: { year: 2025, published: 'March 2026', season: 2027, signed: '24 November 2026', letter: '9 November 2026', until: 'October 2026', scan: '10 November 2026', paid: '18 NOV 2026', pack: 'Board pack 2026' },
-};
+// The dates in the documents, one line for the whole set. The app's clock is MAC_CLOCK (Wed Nov 25 2026, in the Mac's
+// menu bar), and a comment made in a story is dated that day, so no document in any picture is dated after it: the
+// proposal is from the week before (16 November 2026), valid until 18 December and moved to 8 January 2027 in the
+// edit, with the kick-off in January; the minutes of the proposal review are from 20 November, the reference and the
+// supplier's invoice from early November (the invoice's PAID stamp from the week after), and the supplier form is
+// signed the day before the clock (the date typed in the fill-and-sign story).
+const ONE_DATE_LINE = { proposal: '16 November 2026', valid: '18 December 2026', extended: '8 January 2027', kickoff: '2027-01-11',
+  minutes: '20 November 2026', signed: '24 November 2026', letter: '9 November 2026', until: 'October 2026', scan: '10 November 2026', paid: '18 NOV 2026', pack: 'Alder & Co client file' };
+const DATES = { device: ONE_DATE_LINE, mac: ONE_DATE_LINE };
 
-// A ferry company's yearly review: a cover, highlights, a chart, a table, the fleet and a map, in its own colours.
-async function review(D = DATES.device) {
-  const pdf = await PDFDocument.create();
-  const f = await pdf.embedFont(StandardFonts.Helvetica), b = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const teal = hex('#17707A'), tealL = hex('#A9D3D3'), navy = hex('#14284B'), grey = hex('#5F6670'), ink = hex('#1D2228'), sand = hex('#F4EFE6'), sea = hex('#DCEEF0'), coral = hex('#E2725B');
-  const M = 64;
-  const text = (p, t, x, y, size = 11.5, font = f, color = ink) => p.drawText(t, { x, y, size, font, color });
-  const para = (p, arr, y, o = {}) => { for (const t of arr) { text(p, t, o.x || M, y, o.size || 11.5, o.font || f, o.color || ink); y -= (o.size || 11.5) * (o.lead || 1.5); } return y; };
-  const head = (p, n, title) => {
-    p.drawRectangle({ x: 0, y: H - 10, width: W, height: 10, color: teal });
-    text(p, 'HARBOUR LINE FERRIES', M, H - 46, 8.5, b, teal);
-    const t = `Service review ${D.year}`; text(p, t, W - M - f.widthOfTextAtSize(t, 8.5), H - 46, 8.5, f, grey);
-    if (title) text(p, title, M, H - 104, 24, b, navy);
-    p.drawLine({ start: { x: M, y: 52 }, end: { x: W - M, y: 52 }, thickness: .5, color: hex('#D9DCE0') });
-    text(p, String(n), W / 2 - 3, 34, 9, f, grey);
+// A design studio's proposal to a client, as studios send them: a cover, a summary, the approach, the scope and
+// fees, a timeline and the page to sign, in the studio's own type with one accent colour.
+const PROPOSAL = { studio: 'Northwind Studio', client: 'Alder & Co.', title: 'Website redesign', ref: 'NW-2611', file: 'Alder & Co proposal.pdf' };
+const longDate = (d) => `${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+async function proposal(D = DATES.device) {
+  const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
+  // Without ligatures: an "fi" drawn as one glyph would come back as that glyph when the line is retyped.
+  const font = (fam, file) => pdf.embedFont(GF(fam, file), { features: { liga: false } });
+  const f = await font('noto-sans', '400Regular/NotoSans_400Regular.ttf');
+  const m = await font('noto-sans', '600SemiBold/NotoSans_600SemiBold.ttf');
+  const b = await font('noto-sans', '700Bold/NotoSans_700Bold.ttf');
+  const serif = await font('noto-serif', '600SemiBold/NotoSerif_600SemiBold.ttf');
+  const accent = hex('#B4532A'), ink = hex('#1A1D21'), grey = hex('#5E6570'), light = hex('#9AA0A8'), rule = hex('#DADDE1'), tint = hex('#F7F1EC'), white = hex('#FFFFFF');
+  const M = 64, R = W - M, PAGES = 6;
+  const text = (p, t, x, y, size = 10.5, font = f, color = ink) => p.drawText(t, { x, y, size, font, color });
+  const right = (p, t, x, y, size = 10.5, font = f, color = ink) => text(p, t, x - font.widthOfTextAtSize(t, size), y, size, font, color);
+  const line = (p, x1, y1, x2, y2, color = rule, thickness = .6) => p.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness, color });
+  // Words wrapped to a width, one drawText per line (so each line is one line of text in a viewer).
+  const wrap = (t, width, size, font = f) => {
+    const out = []; let cur = '';
+    for (const w of t.split(' ')) { const s = cur ? cur + ' ' + w : w; if (font.widthOfTextAtSize(s, size) > width && cur) { out.push(cur); cur = w; } else cur = s; }
+    return cur ? [...out, cur] : out;
   };
-  // A ferry on the water, drawn with shapes.
-  const ferry = (p, x, y, s, hull = navy) => {
-    const P = (d, color, o = {}) => p.drawSvgPath(d, { x, y, scale: s, color, borderWidth: 0, ...o });
-    P('M 0 60 L 300 60 L 270 100 L 20 100 Z', hull);
-    P('M 40 60 L 250 60 L 240 28 L 60 28 Z', hex('#FFFFFF'));
-    P('M 80 28 L 220 28 L 210 2 L 96 2 Z', hex('#FFFFFF'));
-    for (let i = 0; i < 7; i++) P(`M ${62 + i * 25} 38 h 16 v 12 h -16 Z`, teal);
-    for (let i = 0; i < 4; i++) P(`M ${104 + i * 26} 9 h 16 v 11 h -16 Z`, teal);
-    P('M 150 2 L 162 2 L 162 -22 L 150 -22 Z', coral);
+  const para = (p, t, y, o = {}) => {
+    const size = o.size || 10.5, lead = size * (o.lead || 1.6);
+    for (const l of o.lines || wrap(t, o.width || R - M, size, o.font || f)) { text(p, l, o.x ?? M, y, size, o.font || f, o.color || ink); y -= lead; }
+    return y;
   };
-  const waves = (p, y0, depth, color, amp = 5, len = 46, x0 = 0, x1 = W) => {
-    let d = `M ${x0} 0`; for (let x = x0; x < x1; x += len) d += ` q ${len / 4} ${-amp} ${len / 2} 0 t ${len / 2} 0`;
-    d += ` L ${x1} ${depth} L ${x0} ${depth} Z`;
-    p.drawSvgPath(d, { x: 0, y: y0, color, borderWidth: 0 });
+  const mark = (p, x, y, s) => { p.drawRectangle({ x, y, width: s, height: s, color: accent }); text(p, 'N', x + s * .25, y + s * .22, s * .62, b, white); };
+  const kicker = (p, t, y) => text(p, t.toUpperCase(), M, y, 8, b, accent);
+  // Every page after the cover: the studio's mark and the document's name, and a footer with the page number.
+  const page = (n, kick, title) => {
+    const p = pdf.addPage([W, H]);
+    mark(p, M, H - 58, 14); text(p, PROPOSAL.studio, M + 22, H - 54, 9.5, m, ink);
+    right(p, `${PROPOSAL.title} proposal  ·  ${PROPOSAL.client}`, R, H - 54, 8.5, f, grey);
+    line(p, M, H - 72, R, H - 72);
+    footer(p, n);
+    kicker(p, kick, H - 122); text(p, title, M, H - 152, 24, serif, ink);
+    return p;
   };
+  const footer = (p, n) => {
+    line(p, M, 58, R, 58);
+    text(p, `${PROPOSAL.studio}  ·  Proposal ${PROPOSAL.ref}  ·  Confidential`, M, 42, 8, f, light);
+    right(p, `Page ${n} of ${PAGES}`, R, 42, 8, f, light);
+  };
+  const start = new Date(D.kickoff + 'T12:00:00Z');
+  const week = (w) => longDate(new Date(start.getTime() + (w - 1) * 7 * 864e5));
+  const PHASES = [
+    { n: '01', name: 'Discovery', does: ['Stakeholder interviews, analytics', 'review and a content audit'], weeks: [1, 3], fee: 6400 },
+    { n: '02', name: 'UX and structure', does: ['Sitemap, wireframes for 12 key', 'templates, prototype testing'], weeks: [3, 6], fee: 9800 },
+    { n: '03', name: 'Visual design', does: ['Design system, high-fidelity', 'pages, accessibility review'], weeks: [5, 9], fee: 12600 },
+    { n: '04', name: 'Build and launch', does: ['CMS build, content migration,', 'testing and launch support'], weeks: [8, 14], fee: 18200 },
+  ];
+  const money = (v) => '$' + v.toLocaleString('en-US');
+  const total = PHASES.reduce((s, x) => s + x.fee, 0);
 
   // 1. Cover
   let p = pdf.addPage([W, H]);
-  p.drawRectangle({ x: 0, y: H - 360, width: W, height: 360, color: sea });
-  p.drawCircle({ x: 470, y: H - 120, size: 46, color: hex('#F6C66B') });
-  ferry(p, 150, H - 176, .95);
-  waves(p, H - 262, 98, tealL, 6, 52); waves(p, H - 300, 60, teal, 5, 40);
-  text(p, 'HARBOUR LINE FERRIES', M, H - 400, 9, b, teal);
-  text(p, `${D.year} Service Review`, M, H - 440, 32, b, navy);
-  para(p, ['A year of steady growth on the harbour: more crossings, fewer delays', 'and two new stops on the north shore.'], H - 472, { color: grey, size: 13 });
-  p.drawRectangle({ x: M, y: 200, width: W - 2 * M, height: 86, color: sand });
-  [['1.84M', 'passengers'], ['96.2%', 'on time'], ['41,300', 'crossings']].forEach(([v, l], i) => {
-    const x = M + 24 + i * 164; text(p, v, x, 248, 24, b, teal); text(p, l, x, 228, 10.5, f, grey);
+  p.drawRectangle({ x: 0, y: H - 8, width: W, height: 8, color: accent });
+  mark(p, M, H - 92, 26); text(p, PROPOSAL.studio, M + 38, H - 84, 15, m, ink);
+  right(p, `Proposal ${PROPOSAL.ref}`, R, H - 82, 9, f, grey);
+  kicker(p, 'Proposal', H - 196);
+  text(p, PROPOSAL.title, M, H - 242, 34, serif, ink);
+  text(p, `for ${PROPOSAL.client}`, M, H - 274, 20, serif, grey);
+  p.drawRectangle({ x: M, y: H - 310, width: 48, height: 3, color: accent });
+  let y = H - 368;
+  // (The kick-off date puts the semibold "J", "y" and "7" on this page, so the valid-until date retyped as
+  // "8 January 2027" in the edit story is all in the line's own semibold: the app writes a letter in the PDF's own
+  // font only when the page already has it.)
+  for (const [k, v] of [['Client', 'Alder & Co.'], ['Date', D.proposal], ['Prepared by', 'Alex Morgan, Studio director'], ['Kick-off', longDate(start)], ['Valid until', D.valid]]) {
+    text(p, k.toUpperCase(), M, y, 8, b, light); text(p, v, M + 120, y - 1, 12, m, ink);
+    y -= 14; line(p, M, y, R, y); y -= 26;
+  }
+  para(p, 'A new website that sells as well as the shops do: clearer to browse, faster on a phone, and simple for the Alder team to keep up to date.', 200, { size: 12, color: grey, width: 290, lead: 1.55 });
+  footer(p, 1);
+
+  // 2. Executive summary
+  p = page(2, 'Executive summary', 'Why now, and what we propose');
+  y = para(p, 'Alder & Co. has grown from one shop to six, and half of your sales now start online. The current site was built for a catalogue, not a store: products are hard to find, checkout takes five steps, and three in four visitors arrive on a phone.', H - 196, { size: 11.5, color: grey, lead: 1.65 });
+  y = para(p, 'We propose a 14-week redesign in four phases, for a fixed fee of $47,000. You will have a site your team can update without us, and a design system that keeps new pages on brand.', y - 8, { size: 11.5, color: grey, lead: 1.65 });
+  y -= 34;
+  p.drawRectangle({ x: M, y: y - 74, width: R - M, height: 92, color: tint });
+  [['14 weeks', 'from kick-off to launch'], [money(total), 'fixed fee, four phases'], ['3 steps', 'to checkout, down from five']].forEach(([v, l], i) => {
+    const x = M + 22 + i * 164; text(p, v, x, y - 22, 22, serif, accent); text(p, l, x, y - 44, 9.5, f, grey);
   });
-  para(p, ['Prepared for the board, the city transport office and our passengers.', `Published ${D.published}.`], 150, { color: grey, size: 10 });
-  // 2. Highlights
-  p = pdf.addPage([W, H]); head(p, 2, 'Highlights of the year');
-  let y = para(p, ['Ridership grew for the third year running. Summer weekends were the', 'busiest on record, and the new timetable cut the wait between', 'sailings on the harbour loop to twelve minutes.'], H - 140, { color: grey, size: 12.5 });
-  y -= 12;
-  for (const [t, d] of [[`Ridership up 12 percent on ${D.year - 1}`, 'More than 1.8 million trips, led by commuters on the north shore.'], ['Average delay down to 2.1 minutes', 'New berths at Pier 3 and Kings Wharf cut the time at each stop.'], ['Kestrel, our first electric ferry', 'Kestrel carried one in five passengers from June to December.'], ['Two new stops on the north shore', 'Birch Point and Gull Harbour opened in April.']]) {
-    p.drawCircle({ x: M + 6, y: y + 4, size: 4, color: teal });
-    text(p, t, M + 20, y, 13, b, navy); y -= 18; text(p, d, M + 20, y, 11.5, f, grey); y -= 32;
+  y -= 124;
+  text(p, 'What success looks like', M, y, 14, m, ink); y -= 46;
+  for (const [t, d] of [['Found in two taps', 'Every product reachable from the home page in two taps or fewer.'], ['Updated by your team', 'New products and offers go live the same day, without a developer.'], ['More online orders', 'Raise the share of visits that end in an order from 1.9% to 2.6%.']]) {
+    p.drawRectangle({ x: M, y: y - 3, width: 3, height: 32, color: accent });
+    text(p, t, M + 16, y + 17, 11.5, m, ink); text(p, d, M + 16, y + 1, 10.5, f, grey); y -= 52;
   }
-  y -= 4; text(p, 'Next year', M, y, 16, b, navy); y -= 26;
-  y = para(p, ['We plan a second electric ferry, contactless boarding at every stop and a', 'quieter timetable on Sunday evenings. Fares stay the same for a fourth year.'], y);
-  // 3. Chart
-  p = pdf.addPage([W, H]); head(p, 3, 'Passengers by month');
-  para(p, ['Thousands of passengers each month. August was the busiest month on', 'record, with 210,000 passengers.'], H - 140, { color: grey, size: 12.5 });
-  const vals = [98, 104, 121, 138, 160, 182, 205, 210, 176, 150, 122, 134];
-  for (let g = 0; g <= 4; g++) { const gy = 360 + g * 60; p.drawLine({ start: { x: M + 24, y: gy }, end: { x: W - M, y: gy }, thickness: .4, color: hex('#E3E6E9') }); text(p, String(g * 60), M, gy - 3, 8.5, f, grey); }
-  vals.forEach((v, i) => { const x = M + 36 + i * 38.5; p.drawRectangle({ x, y: 360, width: 24, height: v, color: i === 7 ? teal : tealL }); text(p, 'JFMAMJJASOND'[i], x + 8, 344, 9, f, grey); });
-  para(p, ['Kestrel carried one in five passengers from June, and the evening', 'sailings added in May were full most Fridays.'], 300);
-  // 4. Routes
-  p = pdf.addPage([W, H]); head(p, 4, 'Routes and stops');
-  y = H - 150; const cols = [M, M + 170, M + 250, M + 350];
-  ['Route', 'Stops', 'Crossings', 'On time'].forEach((t, i) => text(p, t, cols[i], y, 10.5, b, grey));
-  y -= 12; p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .8, color: navy }); y -= 22;
-  for (const r of [['Harbour loop', '6', '18,900', '97.1%'], ['North shore', '4', '12,600', '95.4%'], ['Island run', '3', '9,800', '95.8%'], ['Night service', '5', '2,400', '98.3%']]) {
-    r.forEach((t, i) => text(p, t, cols[i], y, 12, i ? f : b, ink)); y -= 12; p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .4, color: hex('#E3E6E9') }); y -= 22;
+
+  // 3. Approach
+  p = page(3, 'Our approach', 'How we will work together');
+  y = para(p, 'We work in short, open phases. You see the work every week, and nothing moves to the next phase until you have signed it off.', H - 196, { size: 11.5, color: grey, lead: 1.65 });
+  y -= 14;
+  for (const [n, t, d] of [['1', 'Start with your customers', 'Interviews with shoppers and shop staff, and a review of a year of analytics, before we draw a single page.'], ['2', 'Design in the open', 'A shared board with every sketch and decision, and a 30-minute review with your team each Thursday.'], ['3', 'Build to last', 'A design system and a CMS your team is trained on, so the site keeps its shape long after launch.']]) {
+    p.drawCircle({ x: M + 13, y: y - 4, size: 13, color: tint }); text(p, n, M + 9.5, y - 9, 12, b, accent);
+    text(p, t, M + 40, y, 12.5, m, ink); para(p, d, y - 19, { x: M + 40, width: R - M - 40, color: grey, size: 10.5, lead: 1.55 }); y -= 84;
   }
-  p.drawRectangle({ x: M, y: 150, width: W - 2 * M, height: 300, color: sea });
-  p.drawSvgPath('M 0 0 L 484 0 L 484 52 C 420 86 330 40 240 66 C 150 92 70 58 0 84 Z', { x: M, y: 450, color: sand, borderWidth: 0 });
-  [[140, 380, 'Kings Wharf'], [260, 330, 'Pier 3'], [380, 400, 'Birch Point'], [470, 300, 'Gull Harbour']].forEach(([x, yy, t]) => { p.drawCircle({ x, y: yy, size: 6, color: coral }); text(p, t, x + 10, yy - 3, 9.5, b, navy); });
-  p.drawSvgPath('M 140 -380 Q 200 -300 260 -330 T 380 -400 T 470 -300', { x: 0, y: 0, borderColor: teal, borderWidth: 2, borderDashArray: [5, 4] });
-  // 5. Fleet
-  p = pdf.addPage([W, H]); head(p, 5, 'Our fleet');
-  p.drawRectangle({ x: M, y: H - 380, width: W - 2 * M, height: 230, color: sea });
-  ferry(p, 150, H - 262, .9, teal); waves(p, H - 336, 44, tealL, 5, 44, M, W - M);
-  para(p, ['Kestrel joined the fleet in June: 300 seats, no exhaust, and a full charge', 'in the eight minutes she spends at Kings Wharf.', '', 'Our six other ferries were refitted with quieter engines and new seats.', 'Two of them will be replaced by electric ferries by 2029.'], H - 420);
-  // 6. Contacts
-  p = pdf.addPage([W, H]); head(p, 6, 'Contacts');
-  para(p, ['Operations: Jamie Rivera, 555-0142, jamie.rivera@example.com', 'Fleet: Priya Nair, 555-0177, priya.nair@example.com', 'Passenger services: 555-0100, hello@example.com'], H - 150, { lead: 1.9 });
-  pdf.setTitle(`Service review ${D.year}`); pdf.setAuthor('Harbour Line Ferries');
+  y -= 4; line(p, M, y, R, y); y -= 30;
+  text(p, 'Included', M, y, 11.5, m, ink); text(p, 'Not included', M + 252, y, 11.5, m, ink); y -= 22;
+  const inc = ['Up to 12 page templates', 'Migration of up to 120 pages', 'Two rounds of revisions per phase', 'CMS training for four people'];
+  const exc = ['Photography and video', 'Copywriting for new pages', 'Paid search and advertising', 'Hosting fees'];
+  inc.forEach((t, i) => { text(p, '+', M, y - i * 20, 10.5, b, accent); text(p, t, M + 14, y - i * 20, 10.5, f, ink); text(p, '–', M + 252, y - i * 20, 10.5, b, light); text(p, exc[i], M + 266, y - i * 20, 10.5, f, grey); });
+
+  // 4. Scope and fees
+  p = page(4, 'Scope and fees', 'Four phases, one fixed fee');
+  y = H - 204; const cx = [M, M + 160, M + 352];
+  text(p, 'PHASE', cx[0], y, 8, b, light); text(p, 'DELIVERABLES', cx[1], y, 8, b, light); text(p, 'WEEKS', cx[2], y, 8, b, light); right(p, 'FEE', R, y, 8, b, light);
+  y -= 12; line(p, M, y, R, y, ink, .8); y -= 26;
+  for (const ph of PHASES) {
+    text(p, ph.n, cx[0], y, 10.5, b, accent); text(p, ph.name, cx[0] + 24, y, 11.5, m, ink);
+    ph.does.forEach((t, i) => text(p, t, cx[1], y - i * 16, 10.5, f, grey));
+    text(p, `${ph.weeks[0]}–${ph.weeks[1]}`, cx[2], y, 10.5, f, ink);
+    right(p, money(ph.fee), R, y, 11.5, m, ink);
+    y -= 32; line(p, M, y, R, y); y -= 26;
+  }
+  y += 4; p.drawRectangle({ x: M, y: y - 16, width: R - M, height: 40, color: tint });
+  text(p, 'Total, fixed fee', M + 14, y, 12.5, m, ink); right(p, money(total), R - 14, y - 1, 16, serif, accent);
+  y -= 66;
+  text(p, 'Payment schedule', M, y, 12.5, m, ink); y -= 26;
+  for (const [pc, t, v] of [['30%', 'On signing this proposal', total * .3], ['40%', 'When the visual design is signed off', total * .4], ['30%', 'At launch', total * .3]]) {
+    text(p, pc, M, y, 10.5, b, accent); text(p, t, M + 44, y, 10.5, f, ink); right(p, money(v), R, y, 10.5, f, ink); y -= 12; line(p, M, y, R, y); y -= 20;
+  }
+  y -= 8;
+  text(p, 'Fees exclude sales tax. Invoices are due within 14 days. Support after launch: $1,200 a month.', M, y, 9.5, f, grey);
+
+  // 5. Timeline
+  p = page(5, 'Timeline', `Fourteen weeks, from ${week(1)}`);
+  const gx = M + 130, gw = R - gx, cw = gw / 14; y = H - 206;
+  for (let w = 1; w <= 14; w++) text(p, String(w), gx + (w - .5) * cw - f.widthOfTextAtSize(String(w), 8) / 2, y, 8, f, light);
+  text(p, 'WEEK', M, y, 8, b, light);
+  y -= 12; const top = y;
+  const rows = [...PHASES.map((x) => [x.name, x.weeks]), ['Content migration', [10, 13]], ['Launch', [14, 14]]];
+  const bottom = top - rows.length * 40;
+  for (let w = 0; w <= 14; w++) line(p, gx + w * cw, top, gx + w * cw, bottom, hex('#ECEEF0'), .5);
+  rows.forEach(([t, [a, z]], i) => {
+    const ry = top - i * 40 - 26;
+    text(p, t, M, ry + 2, 10.5, i < 4 ? m : f, ink);
+    p.drawRectangle({ x: gx + (a - 1) * cw + 2, y: ry - 2, width: (z - a + 1) * cw - 4, height: 14, color: i === 5 ? accent : i < 4 ? hex('#D9926F') : hex('#EBC6B2') });
+  });
+  line(p, M, bottom, R, bottom); y = bottom - 40;
+  text(p, 'Key dates', M, y, 12.5, m, ink); y -= 26;
+  for (const [t, w] of [['Kick-off workshop at your office', 1], ['Wireframes signed off', 6], ['Visual design signed off', 9], ['Site ready for your team to test', 13], ['Launch', 14]]) {
+    p.drawCircle({ x: M + 4, y: y + 3.5, size: 3.5, color: accent });
+    text(p, t, M + 16, y, 10.5, f, ink); right(p, week(w), R, y, 10.5, m, ink); y -= 12; line(p, M, y, R, y); y -= 20;
+  }
+
+  // 6. Next steps and acceptance
+  p = page(6, 'Next steps', 'Getting started');
+  y = H - 204;
+  for (const [n, t] of [['1', `Sign and return this page by ${D.valid}.`], ['2', 'We send the first invoice and book the kick-off workshop.'], ['3', `Discovery starts on ${week(1)}.`]]) {
+    text(p, n, M, y, 12, b, accent); text(p, t, M + 22, y, 11.5, f, ink); y -= 30;
+  }
+  y -= 18; line(p, M, y, R, y); y -= 40;
+  text(p, 'Acceptance', M, y, 16, serif, ink); y -= 28;
+  y = para(p, `By signing below, Alder & Co. accepts this proposal (${PROPOSAL.ref}) and the fixed fee of ${money(total)}, under Northwind Studio's standard terms of business.`, y, { size: 10.5, color: grey, lead: 1.6 });
+  y -= 70;
+  // Two blocks to sign: a line for the signature, the name and title, and the date.
+  const sigs = (x, who, name) => {
+    text(p, who.toUpperCase(), x, y + 52, 8, b, light);
+    line(p, x, y, x + 220, y, ink, .8); text(p, 'Signature', x, y - 16, 8.5, f, light);
+    if (name) text(p, name, x, y - 56, 10.5, m, ink);
+    line(p, x, y - 62, x + 220, y - 62, ink, .8); text(p, 'Name and title', x, y - 78, 8.5, f, light);
+    line(p, x, y - 124, x + 220, y - 124, ink, .8); text(p, 'Date', x, y - 140, 8.5, f, light);
+  };
+  sigs(M, 'For Alder & Co.');
+  sigs(M + 264, 'For Northwind Studio', 'Alex Morgan, Studio director');
+  pdf.setTitle(`${PROPOSAL.title} proposal for ${PROPOSAL.client}`); pdf.setAuthor(PROPOSAL.studio);
   return pdf.save();
 }
 
-// A club's membership form, with real form fields.
+// The studio's terms of business, which the proposal's acceptance page names: three pages in the proposal's house
+// style (the mark, the running head, numbered clauses and a footer), sent with it.
+async function terms() {
+  const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
+  const font = (fam, file) => pdf.embedFont(GF(fam, file), { features: { liga: false } });
+  const f = await font('noto-sans', '400Regular/NotoSans_400Regular.ttf');
+  const m = await font('noto-sans', '600SemiBold/NotoSans_600SemiBold.ttf');
+  const b = await font('noto-sans', '700Bold/NotoSans_700Bold.ttf');
+  const serif = await font('noto-serif', '600SemiBold/NotoSerif_600SemiBold.ttf');
+  const accent = hex('#B4532A'), ink = hex('#1A1D21'), grey = hex('#5E6570'), light = hex('#9AA0A8'), rule = hex('#DADDE1'), white = hex('#FFFFFF');
+  const M = 64, R = W - M, PAGES = 3;
+  const text = (p, t, x, y, size, fo, color) => p.drawText(t, { x, y, size, font: fo, color });
+  const wrap = (t, width, size) => {
+    const out = []; let cur = '';
+    for (const w of t.split(' ')) { const s = cur ? cur + ' ' + w : w; if (f.widthOfTextAtSize(s, size) > width && cur) { out.push(cur); cur = w; } else cur = s; }
+    return cur ? [...out, cur] : out;
+  };
+  const CLAUSES = [
+    ['Scope', ['The work is what the signed proposal describes, phase by phase. Anything outside it is quoted separately and starts only once you have agreed the quote in writing.', 'Each phase ends with a sign-off. Once a phase is signed off, changes to it are new work.']],
+    ['Revisions', ['Each phase includes two rounds of revisions. A round is one set of consolidated comments from your team, sent to us in one message or one shared document.']],
+    ['Fees and payment', ['Fees are fixed for the scope in the proposal and exclude sales tax. We invoice on the schedule in the proposal, and invoices are due within 14 days.', 'If an invoice is more than 30 days late we may pause the work until it is paid, and the timeline moves by the length of the pause.']],
+    ['Your part', ['You give us a named contact who can sign off each phase, access to your analytics and current site, and the content and photographs the proposal lists as yours.', 'Feedback within five working days keeps the timeline. Longer delays move the dates that follow.']],
+    ['Ownership', ['When the final invoice is paid, you own the designs, the templates and the code we write for you. We keep the right to show the work in our portfolio, unless you ask us not to.', 'Fonts, photographs and software from third parties stay under their own licences.']],
+    ['Confidentiality', ['We keep your business information private and use it only for this project. The same applies to anything we share with you about our methods and pricing.']],
+    ['Launch and support', ['We fix any defect in our work that you report within 30 days of launch, at no charge. After that, support is available at the monthly fee in the proposal, cancellable with a month’s notice.']],
+    ['Ending the project', ['Either of us may end the project with 14 days’ notice in writing. You pay for the work done up to that date, and we hand over everything made so far.']],
+    ['Accessibility', ['We design and build to the Web Content Accessibility Guidelines 2.2 at level AA, and test the key templates with a screen reader before launch. Content your team adds later is yours to keep accessible.']],
+    ['Hosting and third parties', ['Hosting, domain names, plug-ins and paid services are in your name and on your account. We set them up for you and pass on their costs at the price we pay.', 'We are not responsible for outages or changes made by those services, but we will help you deal with them.']],
+    ['Personal data', ['Where we handle your customers\u2019 personal data, we do so only on your instructions, keep it secure, and delete it when the project ends. We sign a data processing agreement if you need one.']],
+    ['Liability', ['Our total liability under this agreement is limited to the fees paid. Neither of us is liable for indirect losses, such as lost profits or lost data.']],
+    ['Disputes', ['If something goes wrong, tell us first: the studio director will reply within two working days. If we cannot settle it between us, we will try mediation before going to court.']],
+    ['General', ['These terms and the signed proposal are the whole agreement between us. Changes to them are valid only in writing and signed by both of us.', 'If any part of these terms cannot be enforced, the rest still applies.']],
+  ];
+  // The clauses flowed over the pages, each page under the running head with a kicker and a title on the first.
+  let n = 0, p, y;
+  const next = () => {
+    n++; p = pdf.addPage([W, H]);
+    p.drawRectangle({ x: M, y: H - 58, width: 14, height: 14, color: accent }); text(p, 'N', M + 3.5, H - 55, 8.7, b, white);
+    text(p, 'Northwind Studio', M + 22, H - 54, 9.5, m, ink);
+    const rh = 'Terms of business  ·  2026 edition'; text(p, rh, R - f.widthOfTextAtSize(rh, 8.5), H - 54, 8.5, f, grey);
+    p.drawLine({ start: { x: M, y: H - 72 }, end: { x: R, y: H - 72 }, thickness: .6, color: rule });
+    p.drawLine({ start: { x: M, y: 58 }, end: { x: R, y: 58 }, thickness: .6, color: rule });
+    text(p, 'Northwind Studio  ·  Terms of business', M, 42, 8, f, light);
+    const pg = `Page ${n} of ${PAGES}`; text(p, pg, R - f.widthOfTextAtSize(pg, 8), 42, 8, f, light);
+    y = H - 122;
+    if (n === 1) {
+      text(p, 'TERMS OF BUSINESS', M, y, 8, b, accent); text(p, 'How we work with clients', M, y - 30, 24, serif, ink);
+      y -= 64;
+      for (const l of wrap('These terms apply to every project Northwind Studio takes on, together with the proposal you sign. Where the two differ, the proposal wins.', R - M, 11.5)) { text(p, l, M, y, 11.5, f, grey); y -= 19; }
+      y -= 20;
+    }
+  };
+  next();
+  CLAUSES.forEach(([t, paras], i) => {
+    const lines = paras.map((x) => wrap(x, R - M - 34, 10.5));
+    const need = 26 + lines.reduce((s, l) => s + l.length * 16.5 + 8, 0);
+    if (y - need < 80) next();
+    text(p, String(i + 1).padStart(2, '0'), M, y, 10.5, b, accent); text(p, t, M + 34, y, 12.5, m, ink); y -= 22;
+    for (const ls of lines) { for (const l of ls) { text(p, l, M + 34, y, 10.5, f, grey); y -= 16.5; } y -= 8; }
+    y -= 14;
+  });
+  if (n !== PAGES) throw new Error(`terms ran to ${n} pages, not ${PAGES}`);
+  pdf.setTitle('Northwind Studio terms of business'); pdf.setAuthor('Northwind Studio');
+  return pdf.save();
+}
+
+// Alder & Co.'s new supplier form, as the studio fills it in once the proposal is agreed, with real form fields:
+// text fields, the payment terms as a radio group, tick boxes for the declarations, the date and a line to sign.
 async function form(D = DATES.device) {
   const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
   const f = await pdf.embedFont(StandardFonts.Helvetica), b = await pdf.embedFont(StandardFonts.HelveticaBold);
   const serif = await pdf.embedFont(GF('noto-serif', '700Bold/NotoSerif_700Bold.ttf'));
-  const green = hex('#1F5E4B'), grey = hex('#5F6670'), ink = hex('#1D2228'), mint = hex('#E7F1EC');
+  const navy = hex('#1E3A5F'), gold = hex('#C9A45C'), grey = hex('#5F6670'), ink = hex('#1D2228'), pale = hex('#EEF2F7'), edge = hex('#B7C0CC'), box = hex('#8A94A3');
   const M = 56, p = pdf.addPage([W, H]), fm = pdf.getForm();
-  p.drawRectangle({ x: 0, y: H - 120, width: W, height: 120, color: green });
-  // Two oars, crossed
-  for (const [a, c] of [[0.6, hex('#E8D9B5')], [-0.6, hex('#E8D9B5')]]) p.drawSvgPath(`M 0 0 L ${a > 0 ? 70 : -70} 70`, { x: W - 110, y: H - 25, borderColor: c, borderWidth: 4 });
-  p.drawEllipse({ x: W - 110 + 70 - 4, y: H - 95 + 4, xScale: 8, yScale: 14, color: hex('#E8D9B5'), rotate: L.degrees(45) });
-  p.drawEllipse({ x: W - 110 - 70 + 4, y: H - 95 + 4, xScale: 8, yScale: 14, color: hex('#E8D9B5'), rotate: L.degrees(-45) });
-  p.drawText('Riverside Rowing Club', { x: M, y: H - 62, size: 24, font: serif, color: hex('#FFFFFF') });
-  p.drawText(`Membership form, ${D.season} season`, { x: M, y: H - 88, size: 12, font: f, color: hex('#CFE3DA') });
-  let y = H - 160;
-  const label = (t, x, yy) => p.drawText(t, { x, y: yy, size: 9.5, font: b, color: grey });
+  p.drawRectangle({ x: 0, y: H - 112, width: W, height: 112, color: navy });
+  p.drawRectangle({ x: 0, y: H - 116, width: W, height: 4, color: gold });
+  // The company's mark: an "A&" in a square
+  p.drawRectangle({ x: W - M - 46, y: H - 82, width: 46, height: 46, borderColor: gold, borderWidth: 2 });
+  p.drawText('A&', { x: W - M - 38, y: H - 66, size: 18, font: serif, color: gold });
+  p.drawText('Alder & Co.', { x: M, y: H - 56, size: 23, font: serif, color: hex('#FFFFFF') });
+  p.drawText(`New supplier form  ·  Finance department  ·  Form AP-04`, { x: M, y: H - 82, size: 11.5, font: f, color: hex('#C9D5E4') });
+  let y = H - 146;
+  const label = (t, x, yy) => p.drawText(t, { x, y: yy, size: 9, font: b, color: grey });
   const field = (name, t, x, yy, w, value) => {
     label(t.toUpperCase(), x, yy + 30);
-    const tf = fm.createTextField(name); tf.addToPage(p, { x, y: yy, width: w, height: 24, borderColor: hex('#B9C2BE'), borderWidth: 1, backgroundColor: hex('#FFFFFF'), font: f });
+    const tf = fm.createTextField(name); tf.addToPage(p, { x, y: yy, width: w, height: 24, borderColor: edge, borderWidth: 1, backgroundColor: hex('#FFFFFF'), font: f });
     tf.setFontSize(12); if (value) tf.setText(value);
   };
-  p.drawText('About you', { x: M, y, size: 15, font: b, color: green }); y -= 52;
-  field('name', 'Full name', M, y, 300, 'Alex Morgan'); field('dob', 'Date of birth', M + 320, y, 180, '14 May 1991'); y -= 58;
-  field('email', 'Email', M, y, 300, 'alex.morgan@example.com'); field('phone', 'Phone', M + 320, y, 180, '555-0163'); y -= 58;
-  field('address', 'Address', M, y, 500, '18 Willow Lane, Riverside'); y -= 50;
-  p.drawText('Membership', { x: M, y, size: 15, font: b, color: green }); y -= 30;
-  const opts = [['adult', 'Adult rower', '$240 a year'], ['student', 'Student', '$120 a year'], ['social', 'Social member', '$60 a year']];
-  opts.forEach(([n, t, price], i) => {
-    const x = M + i * 170; const cb = fm.createCheckBox('m_' + n);
-    cb.addToPage(p, { x, y: y - 4, width: 16, height: 16, borderColor: hex('#8B9590'), borderWidth: 1, backgroundColor: hex('#FFFFFF') });
-    if (n === 'adult') cb.check();
-    p.drawText(t, { x: x + 24, y, size: 12, font: b, color: ink }); p.drawText(price, { x: x + 24, y: y - 15, size: 10, font: f, color: grey });
+  const head = (t) => { p.drawText(t, { x: M, y, size: 14, font: b, color: navy }); };
+  head('Supplier details'); y -= 50;
+  field('company', 'Company name', M, y, 290, 'Northwind Studio Ltd'); field('taxid', 'Tax ID', M + 310, y, W - 2 * M - 310, '00-0000417'); y -= 52;
+  field('contact', 'Contact name', M, y, 290, 'Alex Morgan'); field('phone', 'Phone', M + 310, y, W - 2 * M - 310, '555-0163'); y -= 52;
+  field('email', 'Accounts email', M, y, 290, 'accounts@northwind.example'); field('po', 'Purchase order', M + 310, y, W - 2 * M - 310, 'PO-30871'); y -= 52;
+  field('address', 'Registered address', M, y, W - 2 * M, '4th floor, 12 Foundry Street, Portland, OR 97209'); y -= 46;
+  head('Payment terms'); y -= 28;
+  const rg = fm.createRadioGroup('terms');
+  [['14', '14 days', 'from invoice date'], ['30', '30 days', 'from invoice date'], ['60', '60 days', 'end of month']].forEach(([n, t, sub], i) => {
+    const x = M + i * 168;
+    rg.addOptionToPage(n, p, { x, y: y - 4, width: 16, height: 16, borderColor: box, borderWidth: 1, backgroundColor: hex('#FFFFFF') });
+    p.drawText(t, { x: x + 24, y, size: 12, font: b, color: ink }); p.drawText(sub, { x: x + 24, y: y - 15, size: 9.5, font: f, color: grey });
   });
+  rg.select('14');
   y -= 50;
-  p.drawRectangle({ x: M, y: y - 64, width: W - 2 * M, height: 82, color: mint });
-  const cb2 = fm.createCheckBox('course'); cb2.addToPage(p, { x: M + 16, y: y - 6, width: 16, height: 16, borderColor: hex('#8B9590'), borderWidth: 1, backgroundColor: hex('#FFFFFF') }); cb2.check();
-  p.drawText('Sign me up for the Learn to Row course (four Saturday mornings)', { x: M + 42, y: y - 2, size: 11.5, font: f, color: ink });
-  const cb3 = fm.createCheckBox('volunteer'); cb3.addToPage(p, { x: M + 16, y: y - 40, width: 16, height: 16, borderColor: hex('#8B9590'), borderWidth: 1, backgroundColor: hex('#FFFFFF') });
-  p.drawText('I can help at the spring regatta', { x: M + 42, y: y - 36, size: 11.5, font: f, color: ink });
-  y -= 110;
-  p.drawText('Declaration', { x: M, y, size: 15, font: b, color: green }); y -= 22;
-  for (const t of ['I can swim 50 metres in light clothing, and I agree to follow the club\'s', 'safety rules on and off the water.']) { p.drawText(t, { x: M, y, size: 11.5, font: f, color: ink }); y -= 17; }
-  y -= 56;
-  p.drawLine({ start: { x: M, y }, end: { x: M + 300, y }, thickness: .8, color: hex('#8B9590') });
+  head('Declarations'); y -= 12;
+  p.drawRectangle({ x: M, y: y - 84, width: W - 2 * M, height: 84, color: pale });
+  [['insurance', 'We hold professional indemnity insurance of at least $1 million.', true], ['conduct', 'We have read and accept the Alder & Co. supplier code of conduct.', true], ['einvoice', 'Send purchase orders and remittances by email only.', false]].forEach(([n, t, on], i) => {
+    const yy = y - 24 - i * 24;
+    const cb = fm.createCheckBox(n); cb.addToPage(p, { x: M + 16, y: yy - 4, width: 16, height: 16, borderColor: box, borderWidth: 1, backgroundColor: hex('#FFFFFF') }); if (on) cb.check();
+    p.drawText(t, { x: M + 42, y: yy, size: 11.5, font: f, color: ink });
+  });
+  y -= 114;
+  head('Authorisation'); y -= 22;
+  for (const t of ['I confirm that the details above are correct and that I may sign for the supplier.', 'Alder & Co. will check the bank details by phone before the first payment is made.']) { p.drawText(t, { x: M, y, size: 10.5, font: f, color: ink }); y -= 16; }
+  y -= 44;
+  p.drawLine({ start: { x: M, y }, end: { x: M + 290, y }, thickness: .8, color: box });
   label('SIGNATURE', M, y - 16);
-  field('date', 'Date', M + 320, y, 180, D.signed);
-  p.drawText('Riverside Rowing Club, Boathouse Road. Hand this form in at the boathouse or bring it to your first session.', { x: M, y: 60, size: 8.5, font: f, color: grey });
-  pdf.setTitle(`Membership ${D.season}`);
+  field('date', 'Date', M + 310, y, W - 2 * M - 310); // typed in the story
+  p.drawText('Return this form to accounts.payable@alder.example. Bank details are collected separately, by phone.', { x: M, y: 40, size: 8.5, font: f, color: grey });
+  pdf.setTitle('New supplier form');
   return { bytes: await pdf.save(), sigLine: [M + 20, y + 4] };
 }
 
-// A reference letter full of personal details, to redact.
+// An employment reference full of personal details, to redact.
 async function letter(D = DATES.device) {
   const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
   const f = await pdf.embedFont(GF('noto-serif', '400Regular/NotoSerif_400Regular.ttf'));
@@ -255,25 +414,62 @@ async function letter(D = DATES.device) {
   const plum = hex('#3B2F5C'), grey = hex('#62666E'), ink = hex('#1D2228');
   const M = 72, p = pdf.addPage([W, H]);
   p.drawRectangle({ x: M, y: H - 92, width: 30, height: 30, color: plum });
-  p.drawText('O', { x: M + 8, y: H - 84, size: 18, font: sb, color: hex('#FFFFFF') });
-  p.drawText('Oakfield Lettings', { x: M + 42, y: H - 76, size: 15, font: sb, color: plum });
-  p.drawText('22 Market Street, Oakfield  ·  555-0118  ·  lettings@example.com', { x: M + 42, y: H - 90, size: 8.5, font: s, color: grey });
+  p.drawText('B', { x: M + 9, y: H - 84, size: 18, font: sb, color: hex('#FFFFFF') });
+  p.drawText('Brightline Logistics', { x: M + 42, y: H - 76, size: 15, font: sb, color: plum });
+  p.drawText('People team  ·  22 Market Street, Oakfield  ·  555-0118  ·  people@brightline.example', { x: M + 42, y: H - 90, size: 8.5, font: s, color: grey });
   let y = H - 150;
   const P = (arr, o = {}) => { for (const t of arr) { p.drawText(t, { x: M, y, size: o.size || 11, font: o.font || f, color: o.color || ink }); y -= (o.size || 11) * 1.65; } y -= 8; };
   P([D.letter], { color: grey });
-  P(['Tenant reference: Jordan Ellis'], { font: b, size: 15, color: plum });
+  P(['Employment reference: Jordan Ellis'], { font: b, size: 15, color: plum });
   P(['To whom it may concern,']);
-  P(['Jordan Ellis rented 7 Orchard Court, Oakfield, from us between June 2023', `and ${D.until}. The rent of $1,450 a month was always paid on time,`, 'and the flat was left clean and in good order.']);
-  P(['Jordan was a considerate neighbour, and we would rent to Jordan again.', 'We have no hesitation in recommending Jordan as a tenant.']);
-  P(['Contact details we hold:'], { font: b });
-  for (const [k, v] of [['Phone', '555-0194'], ['Email', 'jordan.ellis@example.com'], ['Date of birth', '23 September 1994'], ['Bank account', '40-12-77  31926458'], ['Previous address', '41 Kestrel Road, Millbrook']]) {
+  P(['Jordan Ellis worked for Brightline Logistics as an operations coordinator', `from June 2021 to ${D.until}, on a salary of $58,000 a year at leaving.`, 'Jordan left us of their own accord, in good standing.']);
+  P(['Jordan ran our carrier bookings with care, was well liked by clients', 'and colleagues, and we would gladly employ Jordan again.']);
+  P(['Personal details we hold:'], { font: b });
+  for (const [k, v] of [['Phone', '555-0194'], ['Email', 'jordan.ellis@example.com'], ['Date of birth', '23 September 1994'], ['Employee number', 'BL-31926'], ['Home address', '41 Linden Road, Millbrook']]) {
     p.drawText(k, { x: M, y, size: 11, font: s, color: grey }); p.drawText(v, { x: M + 130, y, size: 11, font: f, color: ink }); y -= 22;
   }
   y -= 14;
   P(['If you would like to talk about this reference, please call me on 555-0118.']);
   P(['Yours faithfully,']); y -= 20;
-  P(['Sam Okafor', 'Lettings manager, Oakfield Lettings'], { color: ink });
-  pdf.setTitle('Tenant reference');
+  P(['Sam Okafor', 'Head of People, Brightline Logistics'], { color: ink });
+  pdf.setTitle('Employment reference');
+  return pdf.save();
+}
+
+// The minutes of the proposal review with the client: the meeting that agreed the proposal's changes.
+async function minutes(D = DATES.device) {
+  const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
+  const f = await pdf.embedFont(StandardFonts.Helvetica), b = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const serif = await pdf.embedFont(GF('noto-serif', '700Bold/NotoSerif_700Bold.ttf'));
+  const navy = hex('#1E3A5F'), grey = hex('#5F6670'), ink = hex('#1D2228'), line = hex('#D5DAE1');
+  const M = 64, p = pdf.addPage([W, H]);
+  p.drawText('ALDER & CO.  ·  MEETING MINUTES', { x: M, y: H - 70, size: 9, font: b, color: grey });
+  p.drawText('Website redesign: proposal review', { x: M, y: H - 102, size: 21, font: serif, color: navy });
+  let y = H - 140;
+  for (const [k, v] of [['Date', D.minutes], ['Present', 'Dana Whitfield, Priya Shah (Alder & Co.); Alex Morgan (Northwind Studio)'], ['Subject', 'Proposal NW-2611, scope, fees and timeline']]) {
+    p.drawText(k, { x: M, y, size: 10, font: b, color: grey }); p.drawText(v, { x: M + 70, y, size: 10, font: f, color: ink }); y -= 17;
+  }
+  y -= 10; p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .8, color: line }); y -= 28;
+  const items = [
+    ['Scope', ['The four phases in the proposal are agreed. The client asked for the online', 'shop to stay out of scope for now and be quoted separately.']],
+    ['Fees', ['The fixed fee of $47,000 is agreed. The client asked to split the build fee', 'into two payments; the studio will send a new fees page.']],
+    ['Timeline', ['Fourteen weeks from kick-off. The client will name one contact who signs', 'off each phase, with feedback within five working days.']],
+    ['Supplier set-up', ['The studio will return the new supplier form to Finance this week.']],
+  ];
+  items.forEach(([t, ls], i) => {
+    p.drawText(`${i + 1}.`, { x: M, y, size: 12, font: b, color: navy }); p.drawText(t, { x: M + 22, y, size: 12, font: b, color: ink }); y -= 19;
+    for (const l of ls) { p.drawText(l, { x: M + 22, y, size: 10.5, font: f, color: ink }); y -= 15.5; }
+    y -= 14;
+  });
+  y -= 6; p.drawText('Actions', { x: M, y, size: 13, font: b, color: navy }); y -= 24;
+  p.drawText('ACTION', { x: M, y, size: 8.5, font: b, color: grey }); p.drawText('OWNER', { x: M + 300, y, size: 8.5, font: b, color: grey }); p.drawText('DUE', { x: M + 410, y, size: 8.5, font: b, color: grey }); y -= 8;
+  for (const [a, o, d] of [['Send the revised fees page', 'Alex Morgan', '25 Nov 2026'], ['Return the new supplier form', 'Alex Morgan', '27 Nov 2026'], ['Sign and return the proposal', 'Dana Whitfield', '18 Dec 2026']]) {
+    p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .6, color: line }); y -= 18;
+    p.drawText(a, { x: M, y, size: 10.5, font: f, color: ink }); p.drawText(o, { x: M + 300, y, size: 10.5, font: f, color: ink }); p.drawText(d, { x: M + 410, y, size: 10.5, font: f, color: ink }); y -= 10;
+  }
+  p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .6, color: line });
+  p.drawText('Minutes taken by Priya Shah  ·  Alder & Co.  ·  Internal', { x: M, y: 56, size: 8.5, font: f, color: grey });
+  pdf.setTitle('Proposal review minutes');
   return pdf.save();
 }
 
@@ -286,6 +482,13 @@ async function tapLine(p, n, text, where = 'end') {
   if (p.kind === 'mac') await p.mouse.click(x, y); else await p.touchscreen.tap(x, y);
   await p.waitForTimeout(400);
 }
+// Highlight one whole line of page n as the app does a text selection. (A drag that starts at the very left edge of
+// a line that follows a number on the same line can catch the page's own layer and select all of it.)
+const highlightLine = (p, n, text) => p.evaluate(([n, text]) => {
+  const el = [...document.querySelectorAll(`.page[data-n="${n}"] .textLayer span`)].find((s) => s.textContent === text);
+  const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  return window.__cowdreyPdf.highlightSelection();
+}, [n, text]);
 async function selectText(p, n, text) {
   const b = await (await lineAt(p, n, text)).boundingBox();
   await p.mouse.move(b.x + 1, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width - 1, b.y + b.height / 2, { steps: 8 }); await p.mouse.up();
@@ -357,11 +560,12 @@ async function dragText(p, n, a, from, b, to) {
   await p.mouse.move(s[0], s[1]); await p.mouse.down(); await p.mouse.move(e[0], e[1], { steps: 10 }); await p.mouse.up();
   await p.waitForTimeout(300);
 }
-// Drag across the words from one to another (the first of them after it), as a finger or the mouse selects text.
+// Drag across the words from one to another (the first word after it that starts with `to`), as a finger or the mouse
+// selects text.
 async function selectWords(p, n, from, to) {
   const [a, b] = await p.evaluate(([n, from, to]) => {
     const all = [...document.querySelectorAll(`.page[data-n="${n}"] .textLayer span`)];
-    const i = all.findIndex((s) => s.textContent.trim() === from), j = all.findIndex((s, k) => k > i && s.textContent.trim() === to);
+    const i = all.findIndex((s) => s.textContent.trim() === from), j = all.findIndex((s, k) => k > i && s.textContent.trim().startsWith(to));
     const r = (el) => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; };
     return [r(all[i]), r(all[j])];
   }, [n, from, to]);
@@ -372,68 +576,89 @@ async function selectWords(p, n, from, to) {
 
 const STORIES = [
   { slug: 'edit-text', title: 'Edit any PDF.\nRight on the page.', sub: 'Tap a line and type, in the PDF’s own font.', subMac: 'Click a line and type, in the PDF’s own font.',
+    macH: 859, // (the taller Mac window of the organize story, below)
     async shoot(p, docs) {
-      await openDoc(p, docs.review, `Service review ${docs.D.year}.pdf`);
+      await openDoc(p, docs.proposal, PROPOSAL.file);
       await tab(p, 'Edit'); await run(p, 'txtEditLines'); await p.waitForTimeout(400);
       if (p.kind === 'iphone') {
-        // The cover's title, zoomed in so the text runs across the screen, in the middle of the view.
-        await phoneZoom(p); await centerOn(p, 0, `${docs.D.year} Service Review`, .42);
-        await tapLine(p, 0, `${docs.D.year} Service Review`);
-        await p.keyboard.press('End'); for (let i = 0; i < 14; i++) await p.keyboard.press('Backspace');
-        await p.keyboard.type('Year in Review', { delay: 20 });
+        // The cover, zoomed in so its details run across the screen, labels and all: the proposal's last day,
+        // moved on two weeks for the client. (The last line of the details, so the format bar opens over the
+        // empty paper under them.)
+        // (The cover's "Proposal" kicker a little under the ribbon, so the page does not start cut mid-line.)
+        await phoneZoom(p); await setZoom(p, 140); await lineTo(p, 0, 'PROPOSAL', 10);
+        await p.evaluate(async (x) => { const v = document.querySelector('#viewer'), el = document.querySelector('.page[data-n="0"]'); v.scrollLeft += el.getBoundingClientRect().left + el.offsetWidth * x - v.getBoundingClientRect().left; }, 50 / W);
+        await p.waitForTimeout(500);
+        await tapLine(p, 0, docs.D.valid);
+        await p.keyboard.press('End'); for (let i = 0; i < docs.D.valid.length; i++) await p.keyboard.press('Backspace');
+        await p.keyboard.type(docs.D.extended, { delay: 20 });
       } else {
         if (p.kind === 'mac') { await run(p, 'sidebar'); await p.waitForTimeout(500); }
         await goPage(p, 1);
         if (p.kind === 'mac') {
-          // Close in on the page (150%), so the edit box and the format bar read at thumbnail size: the whole width
-          // of the page with the grey on both sides, from under the page's running head (the view's top falls in
-          // the gap above the title) to past the last line of its text, so no line is cut at an edge.
-          await setZoom(p, 150);
+          // Close in on the page (110%, in the taller window), so the edit box and the format bar read at thumbnail
+          // size: the whole width of the page with the grey on both sides, from the gap above the "Executive summary"
+          // kicker and the page's title (so the picture reads as the proposal) to the paper under the last line of
+          // its text, so no line is cut at an edge.
+          await setZoom(p, 110);
           await p.evaluate(([H]) => {
             const v = document.querySelector('#viewer'), el = document.querySelector('.page[data-n="1"]');
-            v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top + el.offsetHeight * 62 / H;
+            v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top + el.offsetHeight * 94 / H;
             v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
           }, [H]);
           await p.waitForTimeout(700);
         }
-        if (p.kind === 'ipad') {
-          // The last line of the page's text, so the format bar opens over the empty foot of the page and no
-          // line is cut by its edge.
-          await tapLine(p, 1, 'quieter timetable');
-          await p.keyboard.press('End'); for (let i = 0; i < 12; i++) await p.keyboard.press('Backspace');
-          await p.keyboard.type('fifth year.', { delay: 20 });
-        } else {
-          await tapLine(p, 1, 'Average delay down');
-          await p.keyboard.press('End'); for (let i = 0; i < 11; i++) await p.keyboard.press('Backspace');
-          await p.keyboard.type('1.8 minutes', { delay: 20 });
-        }
+        // The summary's last goal, the target raised after a call with the client (the page's last line, so the
+        // format bar opens over the empty paper under it).
+        await tapLine(p, 1, 'Raise the share of visits');
+        await p.keyboard.press('End'); for (let i = 0; i < 'to 2.6%.'.length; i++) await p.keyboard.press('Backspace');
+        await p.keyboard.type('to 3% within a year.', { delay: 20 });
       }
       await p.waitForTimeout(400);
     } },
   { slug: 'scans-to-text', title: 'Scans become\nsearchable text.', sub: 'Search and copy words on scanned pages.',
+    macH: 859, // (the taller Mac window, so the letter is whole from its letterhead to the signer)
     async shoot(p, docs) {
-      await openDoc(p, docs.scan, 'Garden letter.pdf');
+      await openDoc(p, docs.scan, 'Kestrel invoice.pdf');
       if (p.kind === 'mac') await tab(p, 'Edit'); // where Recognize text is
       await onePage(p);
       const r = await p.evaluate(() => window.__cowdreyPdf.ocrRunHeadless({ lang: 'eng' }));
       if (!r.words) throw new Error('OCR found no words: ' + JSON.stringify(r));
       await p.waitForTimeout(600);
-      await run(p, 'find'); await p.fill('#findInput', 'plot'); await p.waitForTimeout(900);
-      // The fees paragraph and the price list (three of the hits) in the middle of the view, and the line under the
-      // list selected, as you would to copy it: what was a picture of a page is text now. (The selection's own
-      // toolbar opens under it, clear of the list.)
+      await run(p, 'find'); await p.fill('#findInput', 'invoice'); await p.waitForTimeout(900);
+      // The invoice's opening paragraph and its items, with the hits for "invoice", and the payment paragraph under
+      // the items selected, both its lines, as you would to copy it: what was a picture of a page is text now. (The
+      // selection's own toolbar opens under it, in the letter's wide gap above the closing, clear of every word.)
       await phoneZoom(p);
       // (On the Mac the selection's toolbar opens above it and would cover the list: the hits alone tell it there.)
-      // The Mac at 125%: the letter whole from "Dear plot holder" to the signature, the closing and the PAID stamp,
-      // the view's top in the gap under the date and its foot in the paper under the secretary's name.
-      if (p.kind === 'mac') { await setZoom(p, 125); await lineTo(p, 0, 'Dear', 28); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
-      else { await belowFind(p, 0); await selectWords(p, 0, 'Water', 'Please'); }
+      // The Mac at 85%: the letter whole from the supplier's letterhead, just under the search bar (so the bar covers
+      // none of the page's words), to the signer's name, with the closing and the PAID stamp.
+      if (p.kind === 'mac') {
+        await setZoom(p, 85);
+        await p.evaluate(([H]) => {
+          const v = document.querySelector('#viewer'), el = document.querySelector('.page[data-n="0"]'), bar = document.querySelector('#findbar');
+          v.scrollTop += el.getBoundingClientRect().top + el.offsetHeight * 58 / H - (bar.getBoundingClientRect().bottom + 10);
+          v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
+        }, [H]);
+        await p.waitForTimeout(700);
+      }
+      else { await belowFind(p, 0); await selectWords(p, 0, 'Payment', 'accounts@'); }
     } },
   { slug: 'fill-and-sign', title: 'Fill in forms.\nSign in seconds.', sub: 'Type into any form, then sign it with your finger.', subMac: 'Type into any form, then add your signature.',
     async shoot(p, docs) {
-      await openDoc(p, docs.form.bytes, `Membership ${docs.D.season}.pdf`);
+      await openDoc(p, docs.form.bytes, 'Alder & Co supplier form.pdf');
       await onePage(p);
       await p.waitForSelector('.annotationLayer input');
+      // The date, typed into its field (on the iPhone the page zooms in to a field while it has the focus, and back
+      // out when the focus leaves it), then the signature drawn and put on its line.
+      {
+        const field = p.locator('.page[data-n="0"] .annotationLayer input[name="date"]');
+        await field.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+        if (p.kind === 'mac') await field.click(); else await field.tap();
+        await p.waitForTimeout(800);
+        await p.keyboard.type(docs.D.signed, { delay: 20 }); await p.waitForTimeout(300);
+        await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        await p.waitForTimeout(1200);
+      }
       if (p.kind === 'mac') await tab(p, 'Protect'); // its first tool is Signature
       await run(p, 'sign'); await p.waitForSelector('#dialog[open] #sigPad');
       const pad = await (await p.$('#sigPad')).boundingBox();
@@ -444,64 +669,84 @@ const STORIES = [
         await p.mouse.up();
       }
       await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(400);
-      // The Mac at 150%, so the form's words read at thumbnail size: from the "Membership" heading, 24 points under
-      // the ribbon, past the declaration to the signature and the date, so the first line in view is a heading and
-      // none is cut.
-      if (p.kind === 'mac') { await setZoom(p, 150); await lineTo(p, 0, 'Membership', 24); } else if (p.kind === 'iphone') { await phoneZoom(p); await centerOn(p, 0, 'Declaration', .5); } else await goPage(p, 0, 'end');
+      // The Mac at 150%, so the form's words read at thumbnail size: from the "Payment terms" heading, 24 points
+      // under the ribbon, past the declarations and the authorisation to the signature and the date. The iPhone keeps the page
+      // at its width, so the whole form is in view, banner to foot; the iPad, at 140%, shows the page whole, from the
+      // top of its banner, clear of the ribbon, to the return note at its foot.
+      if (p.kind === 'mac') { await setZoom(p, 150); await lineTo(p, 0, 'Payment terms', 24); }
+      else if (p.kind === 'iphone') { await goPage(p, 0, 'center'); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
+      else { await setZoom(p, 140); await goPage(p, 0, 'center'); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
       const [sx, sy] = docs.form.sigLine;
       const [x, y] = await at(p, 0, sx + 120, sy + 22);
       await p.mouse.click(x, y); await p.waitForTimeout(500);
       await run(p, 'tool_select'); await p.keyboard.press('Escape');
       await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
     } },
-  { slug: 'comments', title: 'Mark it up.\nTalk it through.', sub: 'Highlight, comment and reply.',
+  { slug: 'comments', title: 'Mark it up.\nTalk it through.', sub: 'Highlight, comment and reply.', macH: 859,
     async shoot(p, docs) {
-      await openDoc(p, docs.review, `Service review ${docs.D.year}.pdf`);
-      if (p.kind === 'mac') {
-        // The Mac at 125%, on the chart page (the edit story is on the highlights page): the page's title, the
-        // chart and the lines under it, from the gap under the running head to the paper under the last line. Two
-        // phrases highlighted, and a colleague's note on August's bar.
-        await tab(p, 'Comment'); await setZoom(p, 125); await pageAt(p, 2, 64 / H);
-        await run(p, 'tool_highlight');
-        await dragText(p, 2, 'August was the busiest', 'August', 'record, with', 'record');
-        await dragText(p, 2, 'Kestrel carried one', 'Kestrel', 'Kestrel carried one', 'from June');
-        await p.evaluate(() => window.__cowdreyPdf.setAuthor('Priya Nair'));
-        await run(p, 'tool_note'); { const [x, y] = await at(p, 2, 404, 586); await p.mouse.click(x, y); }
-        await p.waitForSelector('.page-ask textarea'); await p.fill('.page-ask textarea', 'Can we add the Sunday figures here?'); await p.click('.page-ask .btn.primary'); await p.waitForTimeout(300);
-        await p.evaluate(() => window.__cowdreyPdf.setAuthor('Alex Morgan'));
-        await run(p, 'tool_select'); await p.keyboard.press('Escape');
-        await run(p, 'cm_list'); await p.waitForTimeout(600);
-        await pageAt(p, 2, 64 / H);
-        await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; });
-        await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-        return;
-      }
-      await tab(p, 'Comment'); await goPage(p, 1);
+      // The fees page, as the client reads it: the build fee and the payment it falls in highlighted by the client,
+      // and her follow-up to the review (the minutes agreed to split the build fee in two): where the second half
+      // goes. In the comments list the studio's answer under it, the revised page due that day.
+      await openDoc(p, docs.proposal, PROPOSAL.file);
+      await tab(p, 'Comment');
+      // (The Mac at 125%, in the taller window: from the page's kicker and title, so it reads as the proposal, to
+      // the last payment, the view's foot in the gap above the note under them.)
+      const top = async () => { if (p.kind === 'mac') await pageAt(p, 3, 104 / H); else await goPage(p, 3); };
+      if (p.kind === 'mac') await setZoom(p, 125);
+      await top();
+      await p.evaluate(() => window.__cowdreyPdf.setAuthor('Dana Whitfield'));
       await run(p, 'tool_highlight');
-      for (const t of [`Ridership up 12 percent on ${docs.D.year - 1}`, 'Kestrel, our first electric ferry']) await selectText(p, 1, t);
-      await p.evaluate(() => window.__cowdreyPdf.setAuthor('Priya Nair'));
-      await run(p, 'tool_note'); { const [x, y] = await at(p, 1, 500, 590); await p.mouse.click(x, y); }
-      await p.waitForSelector('.page-ask textarea'); await p.fill('.page-ask textarea', 'Can we add the Sunday figures here?'); await p.click('.page-ask .btn.primary'); await p.waitForTimeout(300);
+      await selectText(p, 3, '$18,200'); await highlightLine(p, 3, 'When the visual design is signed off');
+      // (On the iPhone the note goes in the gap before the fee, so the strip beside the comments list, below, holds it.)
+      await run(p, 'tool_note'); { const [x, y] = await at(p, 3, p.kind === 'iphone' ? 457 : 558, 386); await p.mouse.click(x, y); }
+      await p.waitForSelector('.page-ask textarea'); await p.fill('.page-ask textarea', 'Where does the second build payment fall?'); await p.click('.page-ask .btn.primary'); await p.waitForTimeout(300);
       await p.evaluate(() => window.__cowdreyPdf.setAuthor('Alex Morgan'));
       await run(p, 'tool_select'); await p.keyboard.press('Escape');
-      if (p.kind !== 'iphone') { await run(p, 'cm_list'); await p.waitForTimeout(600); }
-      await goPage(p, 1);
+      {
+        await run(p, 'cm_list'); await p.waitForTimeout(600);
+        const note = p.locator('#sidePanel [data-cm-go]', { hasText: 'second build payment' }).first();
+        await note.click();
+        // (On the iPhone, choosing a comment closes the list to show the note on the page: open it again, where the
+        // note's thread is open and takes the reply.)
+        if (p.kind === 'iphone') { await p.waitForTimeout(500); await run(p, 'cm_list'); await p.waitForTimeout(600); }
+        await p.waitForSelector('#sidePanel [data-cm-reply]');
+        await p.fill('#sidePanel [data-cm-reply]', 'At launch. The new page 4 with both payments comes to you today.');
+        await p.click('#sidePanel [data-cm-send]'); await p.waitForTimeout(600);
+      }
+      await top();
+      await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; });
+      // On the iPhone the comments list covers most of the screen, and the page shows in the strip beside it: zoomed
+      // so the strip holds the fee column of the fees page, from the table's head to the last payment, with the
+      // highlighted build fee, the note beside it and the total, and nothing else (no line of running text, no
+      // page head or foot, no next page) to be cut by the list's edge.
+      if (p.kind === 'iphone') {
+        const strip = await p.evaluate(() => { const v = document.querySelector('#viewer').getBoundingClientRect(), s = document.querySelector('.sidebar').getBoundingClientRect(); return [s.right, v.right, v.top, Math.min(v.bottom, document.querySelector('.statusbar').getBoundingClientRect().top)]; });
+        const [x0, x1] = [444, 553]; // the page's points the strip shows across: from the note to the fees' right edge
+        const pxPerPt = async () => { const [a] = await at(p, 3, 0, 0), [b] = await at(p, 3, 100, 0); return (b - a) / 100; };
+        let z = await p.evaluate(() => +document.querySelector('#zoomRange').value);
+        for (let i = 0; i < 2; i++) { z = Math.round(z * (strip[1] - strip[0]) / (x1 - x0) / await pxPerPt()); await setZoom(p, z); }
+        const [px, py] = await at(p, 3, x0, H - 356); // (356 points down: midway from the page's head to the line under the payments)
+        await p.evaluate(([dx, dy]) => { const v = document.querySelector('#viewer'); v.scrollLeft += dx; v.scrollTop += dy; }, [px - strip[0], py - (strip[2] + strip[3]) / 2]);
+        await p.waitForTimeout(700);
+      }
       await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
     } },
   { slug: 'redact', title: 'Redact for real.\nGone for good.', sub: 'Private details are removed, not covered.',
+    macH: 859, // (the taller Mac window, so the letter is whole from its letterhead to the signer)
     async shoot(p, docs) {
-      await openDoc(p, docs.letter, 'Tenant reference.pdf');
+      await openDoc(p, docs.letter, 'Employment reference.pdf');
       await onePage(p);
       await tab(p, 'Protect');
-      for (const t of ['Jordan', 'Ellis', '7 Orchard Court', '555-0194', 'jordan.ellis@example.com', '23 September 1994', '31926458', '40-12-77', '41 Kestrel Road, Millbrook']) {
+      for (const t of ['Jordan', 'Ellis', '$58,000', '555-0194', 'jordan.ellis@example.com', '23 September 1994', 'BL-31926', '41 Linden Road, Millbrook']) {
         await run(p, 'protRedSearch'); await p.waitForSelector('#dialog[open] input[name=text]'); await p.fill('#dialog input[name=text]', t);
         await p.click('#dialog .dlg-foot button:has-text("Find")');
         await p.waitForSelector('#dialog[open] .dlg-foot button:has-text("Mark")'); await p.click('#dialog .dlg-foot button:has-text("Mark")'); await p.waitForTimeout(250);
       }
       await run(p, 'protRedApply'); await p.waitForSelector('#dialog[open]'); await p.click('#dialog .dlg-foot button:has-text("Apply")'); await p.waitForTimeout(800);
-      // the redacted contact details in the middle of the view
-      if (p.kind === 'mac') await pageAt(p, 0, .13);
-      if (p.kind === 'iphone') { await phoneZoom(p); await centerOn(p, 0, 'Contact details we hold', .45); }
+      // the redacted contact details in the middle of the view; on the Mac (at 110%) the whole letter, from the
+      // employer's letterhead to the signer's name and title, so it shows whose reference it is
+      if (p.kind === 'mac') { await setZoom(p, 110); await pageAt(p, 0, 48 / H); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
+      if (p.kind === 'iphone') { await phoneZoom(p); await centerOn(p, 0, 'Personal details we hold', .45); }
     } },
   { slug: 'organize-pages', title: 'Put every page\nin its place.', sub: 'Move, turn, combine and split pages.',
     // On the Mac the window is 36 points taller than the others (859 pt, still 30 pt clear of the menu bar and the
@@ -509,10 +754,17 @@ const STORIES = [
     // under the second row.
     macH: 859,
     async shoot(p, docs) {
-      // A board pack of twelve pages, so the grid fills the screen, with two pages picked to move together.
+      // The client file, twelve pages long (the proposal and its terms of business, the minutes, the supplier form
+      // and the scanned invoice), so the grid fills the screen, with two pages picked to move together.
       await openDoc(p, docs.pack, `${docs.D.pack}.pdf`);
       await tab(p, 'Pages'); await run(p, 'pg60_organize'); await p.waitForTimeout(2500);
-      await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([2, 3])); await p.waitForTimeout(600);
+      // (The iPhone shows two and a half rows: the grid scrolled to its end, so the pages in view are the end of the
+      // terms, the minutes, the supplier form and the scanned invoice, the mix of a client file, with the form and
+      // the invoice picked.)
+      if (p.kind === 'iphone') {
+        await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([10, 11])); await p.waitForTimeout(600);
+        await p.evaluate(() => { const o = document.querySelector('#pg60Org'); o.scrollTop = o.scrollHeight; }); await p.waitForTimeout(1500);
+      } else { await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([2, 3])); await p.waitForTimeout(600); }
     } },
 ];
 // A handwritten "Alex Morgan", as strokes in the signature pad (fractions of its width and height).
@@ -571,19 +823,20 @@ async function compose(kind, story, raw, file) {
   return frame(browser, kind, { head: story.title.replace(/\n/g, ' '), sub, device: 'macbook', png: screen, file }, THEMES.pdf, FONTS);
 }
 
-// The organize story's document: the review, the form, the letter and the scan in one file, with three of the
-// review's pages again at the back as an appendix (twelve pages).
+// The organize story's document: the studio's client file for Alder & Co., in one PDF (twelve pages, none of them
+// twice): the proposal and the terms of business that go with it, the minutes of the proposal review, the client's
+// new supplier form, and a supplier's scanned invoice for the printed proposals.
 async function pack(d, D = DATES.device) {
   const out = await PDFDocument.create();
-  for (const [bytes, idx] of [[d.review, null], [d.form.bytes, null], [d.letter, null], [d.scan, null], [d.review, [2, 3, 4]]]) {
+  for (const bytes of [d.proposal, d.terms, d.minutes, d.form.bytes, d.scan]) {
     const src = await PDFDocument.load(bytes);
-    for (const pg of await out.copyPages(src, idx || src.getPageIndices())) out.addPage(pg);
+    for (const pg of await out.copyPages(src, src.getPageIndices())) out.addPage(pg);
   }
   out.setTitle(D.pack);
   return out.save();
 }
 
-// A scanned letter: typed, printed, signed and scanned at 200 dpi (drawn here in the browser, so the PDF has only a
+// A supplier's invoice letter to the studio: typed, printed, signed and scanned at 200 dpi (drawn here in the browser, so the PDF has only a
 // picture of the page and no text until it is recognized).
 async function scan(D = DATES.device) {
   await launch();
@@ -601,16 +854,16 @@ async function scan(D = DATES.device) {
     g.fillStyle = v; g.fillRect(0, 0, W, H);
     g.save(); g.translate(W / 2, H / 2); g.rotate(-0.006); g.translate(-W / 2, -H / 2);
     const serif = '"Liberation Serif", "Times New Roman", Times, serif';
-    g.fillStyle = '#2E5E3A'; g.font = `bold 64px ${serif}`; g.fillText('Northfield Community Garden', 170, 250);
-    g.fillStyle = '#3C3C3C'; g.font = `34px ${serif}`; g.fillText('Allotment Office  ·  Mill Lane  ·  Northfield', 170, 305);
+    g.fillStyle = '#23395B'; g.font = `bold 64px ${serif}`; g.fillText('Kestrel Print & Paper Co.', 170, 250);
+    g.fillStyle = '#3C3C3C'; g.font = `34px ${serif}`; g.fillText('Unit 7, Mill Lane Trading Estate  ·  Oakfield  ·  555-0147', 170, 305);
     g.fillRect(170, 340, 1360, 3);
     g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`;
-    const lines = [date, '', 'Dear plot holder,', '', 'Thank you for another good year at the garden. The spring work day', 'is on Saturday 13 March, starting at 9 in the morning. We will clear', 'the paths, mend the fences and spread compost on the shared beds.', '', 'Plot fees for the new season are due by 31 March:', '', ['Full plot', '$48'], ['Half plot', '$26'], ['Raised bed', '$15'], '', 'Water will be turned on at the standpipes on 1 April. Please keep', 'hoses off the paths, and bring your own tools if you can.', '', 'Seed swap tables will be open in the potting shed all morning.', '', 'With best wishes,'];
-    let y = 450; for (const t of lines) { if (Array.isArray(t)) { g.fillText(t[0], 250, y); g.fillText(t[1], 720, y); } else g.fillText(t, 170, y); y += 62; }
+    const lines = [date, '', 'Dear Accounts team,', '', 'Thank you for your order NW-PO-0418. Please find below our invoice', 'INV-4471 for the printed proposals and samples delivered to your', 'studio on 6 November.', '', 'Invoice INV-4471:', ['KP-210  Proposal binders (x40)', '$312'], ['KP-118  Uncoated paper, 120 gsm', '$184'], ['KP-305  Colour sample cards', '$96'], ['Total due', '$592'], '', 'Payment is due within 14 days. Please quote INV-4471 on your', 'remittance, and send it to accounts@kestrel.example.', '', '', '', 'Thank you for your business.', '', 'With best wishes,'];
+    let y = 450; for (const t of lines) { if (Array.isArray(t)) { g.fillText(t[0], 250, y); g.fillText(t[1], 1180, y); } else g.fillText(t, 170, y); y += 62; }
     // a signature in ink
     g.strokeStyle = '#1B2A6B'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
     g.moveTo(180, y + 40); g.bezierCurveTo(220, y - 30, 260, y + 70, 300, y + 10); g.bezierCurveTo(330, y - 20, 350, y + 60, 390, y + 20); g.bezierCurveTo(420, y - 10, 470, y + 50, 520, y + 15); g.bezierCurveTo(560, y - 5, 600, y + 30, 650, y + 25); g.stroke();
-    g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`; g.fillText('Ruth Adeyemi, Garden Secretary', 170, y + 120);
+    g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`; g.fillText('Ruth Adeyemi, Accounts Manager', 170, y + 108);
     g.restore();
     // a rubber stamp
     g.save(); g.translate(1310, 1640); g.rotate(-0.21); g.strokeStyle = 'rgba(176, 38, 60, .72)'; g.fillStyle = 'rgba(176, 38, 60, .72)'; g.lineWidth = 7;
@@ -621,25 +874,27 @@ async function scan(D = DATES.device) {
   const pdf = await PDFDocument.create();
   const im = await pdf.embedPng(Buffer.from(png, 'base64'));
   pdf.addPage([W, H]).drawImage(im, { x: 0, y: 0, width: W, height: H });
-  pdf.setTitle('Garden letter (scan)');
+  pdf.setTitle('Kestrel invoice INV-4471 (scan)');
   return pdf.save();
 }
 
-export { DEVICES, app, openDoc, run, tab, grab, launch, review, form, letter };
+export { DEVICES, app, openDoc, run, tab, grab, launch, proposal, form, letter, minutes };
 if (ARG.docs) {
-  fs.writeFileSync(path.join(ARG.docs, 'review.pdf'), await review());
+  fs.writeFileSync(path.join(ARG.docs, 'proposal.pdf'), await proposal());
+  fs.writeFileSync(path.join(ARG.docs, 'terms.pdf'), await terms());
   fs.writeFileSync(path.join(ARG.docs, 'form.pdf'), (await form()).bytes);
   fs.writeFileSync(path.join(ARG.docs, 'letter.pdf'), await letter());
+  fs.writeFileSync(path.join(ARG.docs, 'minutes.pdf'), await minutes());
   fs.writeFileSync(path.join(ARG.docs, 'scan.pdf'), await scan()); await browser.close();
 } else {
   // The documents for each set of dates (the Mac's, and the iPhone's and iPad's), made once.
   const made = {};
   const docsFor = async (kind) => {
     const D = DATES[kind === 'mac' ? 'mac' : 'device'];
-    if (made[D.year]) return made[D.year];
-    const docs = { D, review: await review(D), form: await form(D), letter: await letter(D), scan: await scan(D) };
+    if (made[D.proposal]) return made[D.proposal];
+    const docs = { D, proposal: await proposal(D), terms: await terms(), minutes: await minutes(D), form: await form(D), letter: await letter(D), scan: await scan(D) };
     docs.pack = await pack(docs, D);
-    return (made[D.year] = docs);
+    return (made[D.proposal] = docs);
   };
   // The Mac leads with Fill in and sign: Edit text outlines every line on the page, busy as a first picture.
   const ORDER = { mac: ['fill-and-sign', 'edit-text', 'scans-to-text', 'comments', 'redact', 'organize-pages'] };
