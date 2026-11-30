@@ -176,7 +176,10 @@ async function proposal(D = DATES.device) {
   text(p, `for ${PROPOSAL.client}`, M, H - 274, 20, serif, grey);
   p.drawRectangle({ x: M, y: H - 310, width: 48, height: 3, color: accent });
   let y = H - 368;
-  for (const [k, v] of [['Client', 'Alder & Co.'], ['Date', D.proposal], ['Prepared by', 'Alex Morgan, Studio director'], ['Valid until', D.valid]]) {
+  // (The kick-off date puts the semibold "J", "y" and "7" on this page, so the valid-until date retyped as
+  // "8 January 2027" in the edit story is all in the line's own semibold: the app writes a letter in the PDF's own
+  // font only when the page already has it.)
+  for (const [k, v] of [['Client', 'Alder & Co.'], ['Date', D.proposal], ['Prepared by', 'Alex Morgan, Studio director'], ['Kick-off', longDate(start)], ['Valid until', D.valid]]) {
     text(p, k.toUpperCase(), M, y, 8, b, light); text(p, v, M + 120, y - 1, 12, m, ink);
     y -= 14; line(p, M, y, R, y); y -= 26;
   }
@@ -370,7 +373,7 @@ async function form(D = DATES.device) {
   };
   const head = (t) => { p.drawText(t, { x: M, y, size: 14, font: b, color: navy }); };
   head('Supplier details'); y -= 50;
-  field('company', 'Company name', M, y, 290, 'Northwind Studio Ltd'); field('taxid', 'Tax ID', M + 310, y, W - 2 * M - 310, '84-2190573'); y -= 52;
+  field('company', 'Company name', M, y, 290, 'Northwind Studio Ltd'); field('taxid', 'Tax ID', M + 310, y, W - 2 * M - 310, '00-0000417'); y -= 52;
   field('contact', 'Contact name', M, y, 290, 'Alex Morgan'); field('phone', 'Phone', M + 310, y, W - 2 * M - 310, '555-0163'); y -= 52;
   field('email', 'Accounts email', M, y, 290, 'accounts@northwind.example'); field('po', 'Purchase order', M + 310, y, W - 2 * M - 310, 'PO-30871'); y -= 52;
   field('address', 'Registered address', M, y, W - 2 * M, '4th floor, 12 Foundry Street, Portland, OR 97209'); y -= 46;
@@ -599,7 +602,7 @@ const STORIES = [
           await setZoom(p, 110);
           await p.evaluate(([H]) => {
             const v = document.querySelector('#viewer'), el = document.querySelector('.page[data-n="1"]');
-            v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top + el.offsetHeight * 104 / H;
+            v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top + el.offsetHeight * 94 / H;
             v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
           }, [H]);
           await p.waitForTimeout(700);
@@ -613,6 +616,7 @@ const STORIES = [
       await p.waitForTimeout(400);
     } },
   { slug: 'scans-to-text', title: 'Scans become\nsearchable text.', sub: 'Search and copy words on scanned pages.',
+    macH: 859, // (the taller Mac window, so the letter is whole from its letterhead to the signer)
     async shoot(p, docs) {
       await openDoc(p, docs.scan, 'Kestrel invoice.pdf');
       if (p.kind === 'mac') await tab(p, 'Edit'); // where Recognize text is
@@ -623,12 +627,20 @@ const STORIES = [
       await run(p, 'find'); await p.fill('#findInput', 'invoice'); await p.waitForTimeout(900);
       // The invoice's opening paragraph and its items, with the hits for "invoice", and the payment paragraph under
       // the items selected, both its lines, as you would to copy it: what was a picture of a page is text now. (The
-      // selection's own toolbar opens under it, in the gap above the closing, clear of the items.)
+      // selection's own toolbar opens under it, in the letter's wide gap above the closing, clear of every word.)
       await phoneZoom(p);
       // (On the Mac the selection's toolbar opens above it and would cover the list: the hits alone tell it there.)
-      // The Mac at 125%: the letter whole from "Dear Accounts team" to the signature, the closing and the PAID stamp,
-      // the view's top in the gap under the date and its foot in the paper under the signer's name, clear of the edge.
-      if (p.kind === 'mac') { await setZoom(p, 125); await lineTo(p, 0, 'Dear', 16); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
+      // The Mac at 85%: the letter whole from the supplier's letterhead, just under the search bar (so the bar covers
+      // none of the page's words), to the signer's name, with the closing and the PAID stamp.
+      if (p.kind === 'mac') {
+        await setZoom(p, 85);
+        await p.evaluate(([H]) => {
+          const v = document.querySelector('#viewer'), el = document.querySelector('.page[data-n="0"]'), bar = document.querySelector('#findbar');
+          v.scrollTop += el.getBoundingClientRect().top + el.offsetHeight * 58 / H - (bar.getBoundingClientRect().bottom + 10);
+          v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
+        }, [H]);
+        await p.waitForTimeout(700);
+      }
       else { await belowFind(p, 0); await selectWords(p, 0, 'Payment', 'accounts@'); }
     } },
   { slug: 'fill-and-sign', title: 'Fill in forms.\nSign in seconds.', sub: 'Type into any form, then sign it with your finger.', subMac: 'Type into any form, then add your signature.',
@@ -659,10 +671,11 @@ const STORIES = [
       await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(400);
       // The Mac at 150%, so the form's words read at thumbnail size: from the "Payment terms" heading, 24 points
       // under the ribbon, past the declarations and the authorisation to the signature and the date. The iPhone keeps the page
-      // at its width, so the whole form is in view, banner to foot; the iPad shows the page whole.
+      // at its width, so the whole form is in view, banner to foot; the iPad, at 140%, shows the page whole, from the
+      // top of its banner, clear of the ribbon, to the return note at its foot.
       if (p.kind === 'mac') { await setZoom(p, 150); await lineTo(p, 0, 'Payment terms', 24); }
       else if (p.kind === 'iphone') { await goPage(p, 0, 'center'); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
-      else await goPage(p, 0, 'end');
+      else { await setZoom(p, 140); await goPage(p, 0, 'center'); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
       const [sx, sy] = docs.form.sigLine;
       const [x, y] = await at(p, 0, sx + 120, sy + 22);
       await p.mouse.click(x, y); await p.waitForTimeout(500);
@@ -671,8 +684,9 @@ const STORIES = [
     } },
   { slug: 'comments', title: 'Mark it up.\nTalk it through.', sub: 'Highlight, comment and reply.', macH: 859,
     async shoot(p, docs) {
-      // The fees page, as the client reads it: the build fee and the payment it falls in highlighted, the client's
-      // question on the build phase, and in the comments list the studio's answer under it.
+      // The fees page, as the client reads it: the build fee and the payment it falls in highlighted by the client,
+      // and her follow-up to the review (the minutes agreed to split the build fee in two): where the second half
+      // goes. In the comments list the studio's answer under it, the revised page due that day.
       await openDoc(p, docs.proposal, PROPOSAL.file);
       await tab(p, 'Comment');
       // (The Mac at 125%, in the taller window: from the page's kicker and title, so it reads as the proposal, to
@@ -680,23 +694,23 @@ const STORIES = [
       const top = async () => { if (p.kind === 'mac') await pageAt(p, 3, 104 / H); else await goPage(p, 3); };
       if (p.kind === 'mac') await setZoom(p, 125);
       await top();
+      await p.evaluate(() => window.__cowdreyPdf.setAuthor('Dana Whitfield'));
       await run(p, 'tool_highlight');
       await selectText(p, 3, '$18,200'); await highlightLine(p, 3, 'When the visual design is signed off');
-      await p.evaluate(() => window.__cowdreyPdf.setAuthor('Dana Whitfield'));
       // (On the iPhone the note goes in the gap before the fee, so the strip beside the comments list, below, holds it.)
       await run(p, 'tool_note'); { const [x, y] = await at(p, 3, p.kind === 'iphone' ? 457 : 558, 386); await p.mouse.click(x, y); }
-      await p.waitForSelector('.page-ask textarea'); await p.fill('.page-ask textarea', 'Could we split the build fee into two payments?'); await p.click('.page-ask .btn.primary'); await p.waitForTimeout(300);
+      await p.waitForSelector('.page-ask textarea'); await p.fill('.page-ask textarea', 'Where does the second build payment fall?'); await p.click('.page-ask .btn.primary'); await p.waitForTimeout(300);
       await p.evaluate(() => window.__cowdreyPdf.setAuthor('Alex Morgan'));
       await run(p, 'tool_select'); await p.keyboard.press('Escape');
       {
         await run(p, 'cm_list'); await p.waitForTimeout(600);
-        const note = p.locator('#sidePanel [data-cm-go]', { hasText: 'two payments' }).first();
+        const note = p.locator('#sidePanel [data-cm-go]', { hasText: 'second build payment' }).first();
         await note.click();
         // (On the iPhone, choosing a comment closes the list to show the note on the page: open it again, where the
         // note's thread is open and takes the reply.)
         if (p.kind === 'iphone') { await p.waitForTimeout(500); await run(p, 'cm_list'); await p.waitForTimeout(600); }
         await p.waitForSelector('#sidePanel [data-cm-reply]');
-        await p.fill('#sidePanel [data-cm-reply]', 'Yes, happy to. I’ll move half of it to launch and send a new page 4 today.');
+        await p.fill('#sidePanel [data-cm-reply]', 'At launch. The new page 4 with both payments comes to you today.');
         await p.click('#sidePanel [data-cm-send]'); await p.waitForTimeout(600);
       }
       await top();
@@ -718,6 +732,7 @@ const STORIES = [
       await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
     } },
   { slug: 'redact', title: 'Redact for real.\nGone for good.', sub: 'Private details are removed, not covered.',
+    macH: 859, // (the taller Mac window, so the letter is whole from its letterhead to the signer)
     async shoot(p, docs) {
       await openDoc(p, docs.letter, 'Employment reference.pdf');
       await onePage(p);
@@ -728,8 +743,9 @@ const STORIES = [
         await p.waitForSelector('#dialog[open] .dlg-foot button:has-text("Mark")'); await p.click('#dialog .dlg-foot button:has-text("Mark")'); await p.waitForTimeout(250);
       }
       await run(p, 'protRedApply'); await p.waitForSelector('#dialog[open]'); await p.click('#dialog .dlg-foot button:has-text("Apply")'); await p.waitForTimeout(800);
-      // the redacted contact details in the middle of the view
-      if (p.kind === 'mac') await pageAt(p, 0, .155);
+      // the redacted contact details in the middle of the view; on the Mac (at 110%) the whole letter, from the
+      // employer's letterhead to the signer's name and title, so it shows whose reference it is
+      if (p.kind === 'mac') { await setZoom(p, 110); await pageAt(p, 0, 48 / H); await p.evaluate(() => { const v = document.querySelector('#viewer'); v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; }); }
       if (p.kind === 'iphone') { await phoneZoom(p); await centerOn(p, 0, 'Personal details we hold', .45); }
     } },
   { slug: 'organize-pages', title: 'Put every page\nin its place.', sub: 'Move, turn, combine and split pages.',
@@ -742,7 +758,13 @@ const STORIES = [
       // and the scanned invoice), so the grid fills the screen, with two pages picked to move together.
       await openDoc(p, docs.pack, `${docs.D.pack}.pdf`);
       await tab(p, 'Pages'); await run(p, 'pg60_organize'); await p.waitForTimeout(2500);
-      await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([2, 3])); await p.waitForTimeout(600);
+      // (The iPhone shows two and a half rows: the grid scrolled to its end, so the pages in view are the end of the
+      // terms, the minutes, the supplier form and the scanned invoice, the mix of a client file, with the form and
+      // the invoice picked.)
+      if (p.kind === 'iphone') {
+        await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([10, 11])); await p.waitForTimeout(600);
+        await p.evaluate(() => { const o = document.querySelector('#pg60Org'); o.scrollTop = o.scrollHeight; }); await p.waitForTimeout(1500);
+      } else { await p.evaluate(() => window.__cowdreyPdf.pg60.setSel([2, 3])); await p.waitForTimeout(600); }
     } },
 ];
 // A handwritten "Alex Morgan", as strokes in the signature pad (fractions of its width and height).
@@ -836,12 +858,12 @@ async function scan(D = DATES.device) {
     g.fillStyle = '#3C3C3C'; g.font = `34px ${serif}`; g.fillText('Unit 7, Mill Lane Trading Estate  ·  Oakfield  ·  555-0147', 170, 305);
     g.fillRect(170, 340, 1360, 3);
     g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`;
-    const lines = [date, '', 'Dear Accounts team,', '', 'Thank you for your order PO-30871. Please find below our invoice', 'INV-4471 for the printed proposals and samples delivered to your', 'studio on 6 November.', '', 'Invoice INV-4471:', '', ['KP-210  Proposal binders (x40)', '$312'], ['KP-118  Uncoated paper, 120 gsm', '$184'], ['KP-305  Colour sample cards', '$96'], ['Total due', '$592'], '', 'Payment is due within 14 days. Please quote INV-4471 on your', 'remittance, and send it to accounts@kestrel.example.', '', 'Thank you for your business.', '', 'With best wishes,'];
+    const lines = [date, '', 'Dear Accounts team,', '', 'Thank you for your order NW-PO-0418. Please find below our invoice', 'INV-4471 for the printed proposals and samples delivered to your', 'studio on 6 November.', '', 'Invoice INV-4471:', ['KP-210  Proposal binders (x40)', '$312'], ['KP-118  Uncoated paper, 120 gsm', '$184'], ['KP-305  Colour sample cards', '$96'], ['Total due', '$592'], '', 'Payment is due within 14 days. Please quote INV-4471 on your', 'remittance, and send it to accounts@kestrel.example.', '', '', '', 'Thank you for your business.', '', 'With best wishes,'];
     let y = 450; for (const t of lines) { if (Array.isArray(t)) { g.fillText(t[0], 250, y); g.fillText(t[1], 1180, y); } else g.fillText(t, 170, y); y += 62; }
     // a signature in ink
     g.strokeStyle = '#1B2A6B'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
     g.moveTo(180, y + 40); g.bezierCurveTo(220, y - 30, 260, y + 70, 300, y + 10); g.bezierCurveTo(330, y - 20, 350, y + 60, 390, y + 20); g.bezierCurveTo(420, y - 10, 470, y + 50, 520, y + 15); g.bezierCurveTo(560, y - 5, 600, y + 30, 650, y + 25); g.stroke();
-    g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`; g.fillText('Ruth Adeyemi, Accounts Manager', 170, y + 120);
+    g.fillStyle = '#1E1E1E'; g.font = `40px ${serif}`; g.fillText('Ruth Adeyemi, Accounts Manager', 170, y + 108);
     g.restore();
     // a rubber stamp
     g.save(); g.translate(1310, 1640); g.rotate(-0.21); g.strokeStyle = 'rgba(176, 38, 60, .72)'; g.fillStyle = 'rgba(176, 38, 60, .72)'; g.lineWidth = 7;
