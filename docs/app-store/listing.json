@@ -60,5 +60,6 @@
       ]
     }
   },
-  "submitForReview": "2.1.0"
+  "submitForReview": "2.1.0",
+  "submitForReviewMac": "2.1.0"
 }
