@@ -1,0 +1,47 @@
+12-01 20:17:13.485   360   360 I netd    : tetherGetStats() -> {[]} <0.42ms>
+12-01 20:17:13.915   564  1994 D ConnectivityService: requestNetwork for uid/pid:10144/1627 activeRequest: null callbackRequest: 133 [NetworkRequest [ REQUEST id=133, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Forbidden: LOCAL_NETWORK Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-01 20:17:13.915   564   838 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:17:13.915   564   838 D ConnectivityService: reportNetworkConnectivity(103, false) by 10144
+12-01 20:17:13.915  1029 17415 D NetworkMonitor/103: Forcing reevaluation for UID 10144. Dns signal count: 0
+12-01 20:17:13.924  1029 17816 D NetworkMonitor/103: PROBE_DNS www.google.com 7ms OK 142.251.150.119,142.251.157.119,142.251.151.119,142.251.153.119,142.251.152.119,142.251.156.119,142.251.155.119,142.251.154.119,2001:4860:482c:7700::,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:482a:7700::,2001:4860:482d:7700::,2001:4860:482b:7700::,2001:4860:4826:7700::
+12-01 20:17:13.925  1029 17817 D NetworkMonitor/103: PROBE_DNS connectivitycheck.gstatic.com 7ms OK 142.251.150.120,2001:4860:4826:7800::
+12-01 20:17:13.982  1029 17816 D NetworkMonitor/103: PROBE_HTTPS https://www.google.com/generate_204 time=56ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Tue, 01 Dec 2026 20:17:14 GMT], X-Android-Received-Millis=[1796156233981], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796156233965]}
+12-01 20:17:13.982  1029 17815 D NetworkMonitor/103: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=66ms
+12-01 20:17:13.983   564   838 D ConnectivityService: [103 WIFI] validation passed
+12-01 20:17:13.983  1029 17817 D NetworkMonitor/103: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=58ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Tue, 01 Dec 2026 20:17:14 GMT], X-Android-Received-Millis=[1796156233983], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796156233955]}
+12-01 20:17:14.499   360   360 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-01 20:17:15.495   360   360 I netd    : tetherGetStats() -> {[]} <1.11ms>
+12-01 20:17:16.836   360   360 I netd    : tetherGetStats() -> {[]} <0.23ms>
+12-01 20:17:16.971   564   585 D ConnectivityService: requestNetwork for uid/pid:10146/17842 activeRequest: null callbackRequest: 134 [NetworkRequest [ REQUEST id=135, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-01 20:17:16.972   564   838 D ConnectivityService: NetReassign [135 : null → 103] [c 0] [a 0] [i 0]
+12-01 20:17:16.975   564   838 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:17:17.003   564  2058 D ConnectivityService: requestNetwork for uid/pid:10146/17842 activeRequest: null callbackRequest: 137 [NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-01 20:17:17.005   564   838 D ConnectivityService: NetReassign [138 : null → 103] [c 0] [a 2] [i 0]
+12-01 20:17:17.006   564   838 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:17:19.250   360   360 I netd    : tetherGetStats() -> {[]} <0.70ms>
+12-01 20:17:19.265   564   838 D ConnectivityService: releasing NetworkRequest [ REQUEST id=135, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ] (release request)
+12-01 20:17:19.269   564   838 D ConnectivityService: releasing NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ] (release request)
+12-01 20:17:19.799   564  2063 D ConnectivityService: Returning BLOCKED NetworkInfo to uid=10168
+12-01 20:17:19.810   564  2058 D ConnectivityService: requestNetwork for uid/pid:10168/15075 activeRequest: null callbackRequest: 140 [NetworkRequest [ REQUEST id=141, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10168 RequestorUid: 10168 RequestorPkg: com.google.android.apps.photos UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-01 20:17:19.812   564  2058 D ConnectivityService: Returning UNBLOCKED NetworkInfo to uid=10168
+12-01 20:17:19.813   564   838 D ConnectivityService: NetReassign [141 : null → 103] [c 0] [a 3] [i 0]
+12-01 20:17:20.828   564   838 D ConnectivityService: reportNetworkConnectivity(103, false) by 10143
+12-01 20:17:20.829  1029 17415 D NetworkMonitor/103: Forcing reevaluation for UID 10143. Dns signal count: 0
+12-01 20:17:20.843  1029 18090 D NetworkMonitor/103: PROBE_DNS www.google.com 12ms OK 142.251.150.119,142.251.157.119,142.251.151.119,142.251.153.119,142.251.152.119,142.251.156.119,142.251.155.119,142.251.154.119,2001:4860:482c:7700::,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:482a:7700::,2001:4860:482d:7700::,2001:4860:482b:7700::,2001:4860:4826:7700::
+12-01 20:17:20.844  1029 18091 D NetworkMonitor/103: PROBE_DNS connectivitycheck.gstatic.com 13ms OK 142.251.150.120,2001:4860:4826:7800::
+12-01 20:17:20.984  1029 18090 D NetworkMonitor/103: PROBE_HTTPS https://www.google.com/generate_204 time=139ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Tue, 01 Dec 2026 20:17:21 GMT], X-Android-Received-Millis=[1796156240984], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796156240966]}
+12-01 20:17:20.985  1029 18091 D NetworkMonitor/103: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=139ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Tue, 01 Dec 2026 20:17:21 GMT], X-Android-Received-Millis=[1796156240985], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796156240964]}
+12-01 20:17:20.988  1029 18089 D NetworkMonitor/103: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=158ms
+12-01 20:17:20.997   564   838 D ConnectivityService: [103 WIFI] validation passed
+12-01 20:17:21.859   360   360 I netd    : tetherGetStats() -> {[]} <0.29ms>
+12-01 20:17:23.213   360   360 I netd    : tetherGetStats() -> {[]} <3.40ms>
+12-01 20:17:27.046   360   360 I netd    : tetherGetStats() -> {[]} <0.97ms>
+12-01 20:17:29.392   360   360 I netd    : tetherGetStats() -> {[]} <3.56ms>
+12-01 20:17:30.610   360   360 I netd    : tetherGetStats() -> {[]} <4.36ms>
+12-01 20:17:34.557   360   360 I netd    : tetherGetStats() -> {[]} <6.01ms>
+12-01 20:17:36.278   360   360 I netd    : tetherGetStats() -> {[]} <0.38ms>
+12-01 20:17:37.300   360   360 I netd    : tetherGetStats() -> {[]} <6.86ms>
+12-01 20:17:42.469   360   360 I netd    : tetherGetStats() -> {[]} <6.52ms>
+12-01 20:17:44.623   360   360 I netd    : tetherGetStats() -> {[]} <2.36ms>
+12-01 20:17:44.636   360   360 I netd    : bandwidthSetGlobalAlert(2097152) <0.24ms>
+12-01 20:17:44.818   360   360 I netd    : tetherGetStats() -> {[]} <0.69ms>

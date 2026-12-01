@@ -1,0 +1,300 @@
+12-01 20:21:13.952   640  1099 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:21:14.054   640  1921 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:21:14.096  1555  2669 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:14.353   640  1817 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:21:14.883   449   483 I netd    : tetherGetStats() -> {[]} <0.57ms>
+12-01 20:21:15.527  1555  3240 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:16.097   449   483 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-01 20:21:17.174   449   483 I netd    : tetherGetStats() -> {[]} <0.50ms>
+12-01 20:21:17.731   640   750 D ConnectivityService: requestNetwork for uid/pid:1000/640 asUid: 10144 activeRequest: null callbackRequest: 125 [NetworkRequest [ TRACK_DEFAULT id=126, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=127, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|BLK
+12-01 20:21:17.734   640   936 D ConnectivityService: NetReassign [126 : null → 101] [c 0] [a 1] [i 0]
+12-01 20:21:17.796   640  1099 D ConnectivityService: requestNetwork for uid/pid:1000/640 asUid: 10137 activeRequest: null callbackRequest: 128 [NetworkRequest [ REQUEST id=129, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10137 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|BLK
+12-01 20:21:17.803   640   936 D ConnectivityService: NetReassign [129 : null → 101] [c 0] [a 0] [i 0]
+12-01 20:21:18.140   640  2026 D ConnectivityService: requestNetwork for uid/pid:10137/3697 activeRequest: null callbackRequest: 130 [NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10137 RequestorUid: 10137 RequestorPkg: com.google.android.apps.safetyhub UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:21:18.143   640   936 D ConnectivityService: NetReassign [131 : null → 101] [c 0] [a 1] [i 0]
+12-01 20:21:18.158   449   483 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-01 20:21:18.410  1350  3098 W GLSUser : 	at m1.ng.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-01 20:21:18.410  1350  3098 W GLSUser : 	at m1.md.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):21)
+12-01 20:21:18.410  1350  3098 W GLSUser : 	at m1.lx.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):31)
+12-01 20:21:19.945   449   483 I netd    : tetherGetStats() -> {[]} <0.37ms>
+12-01 20:21:21.033   449   483 I netd    : tetherGetStats() -> {[]} <1.26ms>
+12-01 20:21:21.402   449   483 I netd    : tetherGetStats() -> {[]} <0.57ms>
+12-01 20:21:21.433   449   483 I netd    : bandwidthSetGlobalAlert(2097152) <2.59ms>
+12-01 20:21:21.438   640  1291 D ConnectivityService: requestNetwork for uid/pid:10144/3944 activeRequest: null callbackRequest: 132 [NetworkRequest [ TRACK_DEFAULT id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=134, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|NC
+12-01 20:21:21.452   640   936 D ConnectivityService: NetReassign [133 : null → 101] [c 0] [a 1] [i 8]
+12-01 20:21:21.670   449   483 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-01 20:21:22.246   449   483 I netd    : tetherGetStats() -> {[]} <0.42ms>
+12-01 20:21:22.370   640   700 I WifiService: isFeatureSupported uid=1000 returns [WIFI_FEATURE_INFRA, WIFI_FEATURE_P2P, WIFI_FEATURE_MOBILE_HOTSPOT, WIFI_FEATURE_WPA3_SAE, WIFI_FEATURE_WPA3_SUITE_B, WIFI_FEATURE_OWE, WIFI_FEATURE_DPP, WIFI_FEATURE_AP_RAND_MAC, WIFI_FEATURE_MBO, WIFI_FEATURE_FILS_SHA256, WIFI_FEATURE_FILS_SHA384, WIFI_FEATURE_SAE_PK, WIFI_FEATURE_DPP_ENROLLEE_RESPONDER, WIFI_FEATURE_PASSPOINT_TERMS_AND_CONDITIONS, WIFI_FEATURE_WFD_R2, WIFI_FEATURE_DECORATED_IDENTITY, WIFI_FEATURE_TRUST_ON_FIRST_USE, WIFI_FEATURE_SET_TLS_MINIMUM_VERSION, WIFI_FEATURE_TLS_V1_3, WIFI_FEATURE_WEP, WIFI_FEATURE_WPA_PERSONAL]
+12-01 20:21:22.474   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-01 20:21:23.107   640  2001 D ConnectivityService: requestNetwork for uid/pid:10146/1555 activeRequest: null callbackRequest: 136 [NetworkRequest [ REQUEST id=137, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-01 20:21:23.111   640   936 D ConnectivityService: NetReassign [137 : null → 101] [c 0] [a 3] [i 0]
+12-01 20:21:23.123   640   936 D ConnectivityService: NetReassign [no changes] [c 1] [a 4] [i 0]
+12-01 20:21:23.155   640  1398 I WifiService: isScanAlwaysAvailable uid=1000
+12-01 20:21:23.242   449   483 I netd    : tetherGetStats() -> {[]} <0.25ms>
+12-01 20:21:23.453   640  2026 D ConnectivityService: requestNetwork for uid/pid:10144/3944 activeRequest: null callbackRequest: 139 [NetworkRequest [ TRACK_DEFAULT id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=141, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|UNAVAIL|NC|LP|BLK
+12-01 20:21:23.455   640   936 D ConnectivityService: NetReassign [140 : null → 101] [c 0] [a 0] [i 0]
+12-01 20:21:23.754   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 1] [i 1]
+12-01 20:21:23.883   640  1993 D ConnectivityService: requestNetwork for uid/pid:10144/3944 activeRequest: null callbackRequest: 143 [NetworkRequest [ TRACK_DEFAULT id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=145, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|NC
+12-01 20:21:23.892   640   936 D ConnectivityService: NetReassign [144 : null → 101] [c 0] [a 4] [i 0]
+12-01 20:21:24.309   640  1817 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:21:24.482   449   483 I netd    : tetherGetStats() -> {[]} <3.20ms>
+12-01 20:21:24.945   640  1097 D ConnectivityService: requestNetwork for uid/pid:1000/640 asUid: 10141 activeRequest: null callbackRequest: 146 [NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10141 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|BLK
+12-01 20:21:24.952   640   936 D ConnectivityService: NetReassign [147 : null → 101] [c 1] [a 1] [i 0]
+12-01 20:21:25.983   640   923 D ConnectivityService: requestNetwork for uid/pid:10146/1555 activeRequest: null callbackRequest: 148 [NetworkRequest [ REQUEST id=149, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST
+12-01 20:21:25.992   640   936 D ConnectivityService: NetReassign [149 : null → 101] [c 0] [a 1] [i 5]
+12-01 20:21:26.202   449   483 I netd    : tetherGetStats() -> {[]} <0.75ms>
+12-01 20:21:27.450   449   483 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-01 20:21:28.374   449   483 I netd    : tetherGetStats() -> {[]} <3.80ms>
+12-01 20:21:29.472   640  1797 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:21:29.614   449   483 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-01 20:21:29.924   640  2002 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:21:30.210   640  1347 D ConnectivityService: requestNetwork for uid/pid:1000/640 asUid: 10168 activeRequest: null callbackRequest: 150 [NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10168 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|BLK
+12-01 20:21:30.234   640   936 D ConnectivityService: NetReassign [151 : null → 101] [c 0] [a 0] [i 1]
+12-01 20:21:30.770   449   483 I netd    : tetherGetStats() -> {[]} <0.29ms>
+12-01 20:21:32.308   640  2014 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:21:32.979   449   483 I netd    : tetherGetStats() -> {[]} <1.34ms>
+12-01 20:21:34.882   449   483 I netd    : tetherGetStats() -> {[]} <0.52ms>
+12-01 20:21:35.047   640  1097 D ConnectivityService: requestNetwork for uid/pid:10146/1350 activeRequest: null callbackRequest: 152 [NetworkRequest [ REQUEST id=153, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:21:35.060   640   936 D ConnectivityService: NetReassign [153 : null → 101] [c 0] [a 1] [i 12]
+12-01 20:21:36.135  1555  2667 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:36.267   449   483 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-01 20:21:36.538   640  2001 D ConnectivityService: requestNetwork for uid/pid:10144/3695 activeRequest: null callbackRequest: 154 [NetworkRequest [ TRACK_DEFAULT id=155, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=156, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:21:36.567   640  2026 D ConnectivityService: requestNetwork for uid/pid:10144/3695 activeRequest: null callbackRequest: 157 [NetworkRequest [ TRACK_DEFAULT id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=159, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-01 20:21:36.573   640   936 D ConnectivityService: NetReassign [155 : null → 101] [c 0] [a 1] [i 0]
+12-01 20:21:36.624   640   936 D ConnectivityService: NetReassign [158 : null → 101] [c 0] [a 15] [i 15]
+12-01 20:21:36.667   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 35] [i 9]
+12-01 20:21:36.822  1555  4109 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:37.004  1555  2591 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:37.062  1555  2591 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:38.556   449   483 I netd    : tetherGetStats() -> {[]} <0.23ms>
+12-01 20:21:39.581   449   483 I netd    : tetherGetStats() -> {[]} <0.28ms>
+12-01 20:21:39.787  1350  1912 W GLSUser : 	at m1.ng.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-01 20:21:39.787  1350  1912 W GLSUser : 	at m1.md.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):21)
+12-01 20:21:39.787  1350  1912 W GLSUser : 	at m1.lx.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):31)
+12-01 20:21:40.795   449   483 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-01 20:21:41.895   640  1993 I WifiService: isScanAlwaysAvailable uid=10146
+12-01 20:21:41.908   640  2003 I WifiService: getWifiEnabledState uid=10146 state=3
+12-01 20:21:42.657   449   483 I netd    : tetherGetStats() -> {[]} <2.79ms>
+12-01 20:21:43.642  1555  2896 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:21:43.964   449   483 I netd    : tetherGetStats() -> {[]} <0.29ms>
+12-01 20:21:44.110   640  2024 I WifiService: getScanResults uid=10185
+12-01 20:21:44.113   640  2003 I WifiService: getScanResults uid=10185
+12-01 20:21:45.286   449   483 I netd    : tetherGetStats() -> {[]} <0.44ms>
+12-01 20:21:46.588   449   483 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-01 20:21:48.423  1350  2084 I HeterodyneSyncScheduler: Scheduling Phenotype for a PhenotypeSyncImmediately(16, com.google.android.platform.netd_native) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-01 20:21:48.996   640  1817 D ConnectivityService: requestNetwork for uid/pid:10144/3695 activeRequest: null callbackRequest: 161 [NetworkRequest [ TRACK_DEFAULT id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=163, [ Transports: SATELLITE Capabilities: INTERNET&TRUSTED&NOT_VCN_MANAGED Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:21:49.012   640   936 D ConnectivityService: NetReassign [162 : null → 101] [c 2] [a 9] [i 4]
+12-01 20:21:49.835   449   483 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-01 20:21:49.854   449   483 I netd    : tetherGetStats() -> {[]} <0.22ms>
+12-01 20:21:49.880   449   483 I netd    : bandwidthSetGlobalAlert(2097152) <1.06ms>
+12-01 20:21:49.885   449   483 I netd    : bandwidthRemoveInterfaceQuota(eth0) <4.11ms>
+12-01 20:21:49.886   449   483 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.52ms>
+12-01 20:21:50.866   449   483 I netd    : tetherGetStats() -> {[]} <16.07ms>
+12-01 20:21:52.297   449   483 I netd    : tetherGetStats() -> {[]} <3.76ms>
+12-01 20:21:52.343   449   483 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-01 20:21:52.416   449   483 I netd    : tetherGetStats() -> {[]} <2.41ms>
+12-01 20:21:53.681   449   483 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-01 20:21:53.945   449   483 I netd    : tetherGetStats() -> {[]} <0.24ms>
+12-01 20:21:53.949   449   483 I netd    : bandwidthSetGlobalAlert(2097152) <0.06ms>
+12-01 20:21:53.962   449   483 I netd    : bandwidthRemoveInterfaceQuota(eth0) <1.14ms>
+12-01 20:21:53.968   449   483 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.73ms>
+12-01 20:21:55.070   449   483 I netd    : tetherGetStats() -> {[]} <3.71ms>
+12-01 20:21:55.153   449   483 I netd    : bandwidthSetGlobalAlert(2097152) <0.20ms>
+12-01 20:21:55.780   449   483 I netd    : tetherGetStats() -> {[]} <5.06ms>
+12-01 20:21:57.501   449   483 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-01 20:21:58.902   449   483 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-01 20:22:00.176   640  1291 I WifiService: getWifiEnabledState uid=10146 state=3
+12-01 20:22:00.178   640  1644 I WifiService: is5GHzBandSupported uid=10146
+12-01 20:22:00.179   640  2021 I WifiService: getWifiEnabledState uid=10146 state=3
+12-01 20:22:00.179   640  2021 I WifiService: is6GHzBandSupported uid=10146
+12-01 20:22:00.357   449   483 I netd    : tetherGetStats() -> {[]} <0.24ms>
+12-01 20:22:01.395   640  1644 D ConnectivityService: requestNetwork for uid/pid:10146/1350 activeRequest: null callbackRequest: 164 [NetworkRequest [ REQUEST id=165, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10146 RequestorUid: 10146 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST
+12-01 20:22:01.400   640   936 D ConnectivityService: NetReassign [165 : null → 101] [c 0] [a 1] [i 3]
+12-01 20:22:02.499   449   483 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-01 20:22:04.699  1555  4109 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:22:04.884   449   483 I netd    : tetherGetStats() -> {[]} <0.29ms>
+12-01 20:22:05.679   640  2029 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:22:05.844   640  2028 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:22:06.146   449   483 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-01 20:22:06.848   640  1644 D ConnectivityService: requestNetwork for uid/pid:10147/4913 activeRequest: null callbackRequest: 166 [NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-01 20:22:06.860   640   936 D ConnectivityService: NetReassign [167 : null → 101] [c 2] [a 1] [i 8]
+12-01 20:22:06.860   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:22:07.063  1555  4534 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:250505301100000], [Cronetdynamite:252635260800], [Dynamiteloader:252635260000], [Dynamitemodulesa:252635260000], [Dynamitemodulesc:252635260000], [Googlecertificates:252635260000], [Mapsdynamite:252635260000], [Measurementdynamite:252635260000]]
+12-01 20:22:07.857   640  1991 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:22:08.025   640  1347 I WifiService: getWifiEnabledState uid=10146 state=3
+12-01 20:22:08.025   640  1097 I WifiService: is5GHzBandSupported uid=10146
+12-01 20:22:08.026   640  2028 I WifiService: getWifiEnabledState uid=10146 state=3
+12-01 20:22:08.026   640  1097 I WifiService: is6GHzBandSupported uid=10146
+12-01 20:22:08.490   449   483 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-01 20:22:10.116   449   483 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-01 20:22:10.697   640  1347 D ConnectivityService: requestNetwork for uid/pid:10172/5131 activeRequest: null callbackRequest: 169 [NetworkRequest [ REQUEST id=170, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10172 RequestorUid: 10172 RequestorPkg: com.google.android.apps.docs UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|UNAVAIL|NC
+12-01 20:22:10.700   640   936 D ConnectivityService: NetReassign [170 : null → 101] [c 0] [a 0] [i 1]
+12-01 20:22:10.740   640  1347 D ConnectivityService: requestNetwork for uid/pid:1000/640 asUid: 10172 activeRequest: null callbackRequest: 171 [NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10172 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|BLK
+12-01 20:22:10.744   640   936 D ConnectivityService: NetReassign [172 : null → 101] [c 0] [a 0] [i 2]
+12-01 20:22:11.195   640  2028 D ConnectivityService: requestNetwork for uid/pid:10136/4467 activeRequest: null callbackRequest: 173 [NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10136 RequestorUid: 10136 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:11.214   640   936 D ConnectivityService: NetReassign [174 : null → 101] [c 0] [a 4] [i 13]
+12-01 20:22:11.379   449   483 I netd    : tetherGetStats() -> {[]} <0.28ms>
+12-01 20:22:17.006   449   483 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-01 20:22:18.109   640  2029 I WifiService: addWifiStateChangedListener uid=1000
+12-01 20:22:18.113   640  2029 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:18.235   640  1347 D ConnectivityService: requestNetwork for uid/pid:1000/1277 activeRequest: null callbackRequest: 176 [NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 1 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:18.239   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-01 20:22:18.245   640   936 D ConnectivityService: NetReassign [177 : null → 101] [c 0] [a 0] [i 6]
+12-01 20:22:18.271   640  2029 I WifiService: getPrivilegedConfiguredNetworks uid=1000
+12-01 20:22:18.285   640  2029 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:18.285   640  2029 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 20:22:18.288   640  2029 I WifiService: getPasspointConfigurations uid=1000
+12-01 20:22:18.294   640  2029 I WifiService: getScanResults uid=1000
+12-01 20:22:18.296   640  2029 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:18.305   640  2029 I WifiService: getScanResults uid=1000
+12-01 20:22:18.309   640  2029 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:18.309   640  2029 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 20:22:18.309   640  2029 I WifiService: getMatchingPasspointConfigurations uid=1000
+12-01 20:22:18.310   640  2029 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 20:22:18.310   640  2029 I WifiService: getMatchingOsuProviders uid=1000
+12-01 20:22:18.310   640  2029 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 20:22:18.310   640  2029 I WifiService: getMatchingPasspointConfigsForOsuProviders uid=1000
+12-01 20:22:18.311   640  2029 I WifiService: getCurrentNetwork uid=1000
+12-01 20:22:18.313   640  2029 I WifiService: getCurrentNetwork uid=1000
+12-01 20:22:18.314   640  2029 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:18.316   640  2029 I WifiService: getConnectionInfo uid=1000
+12-01 20:22:18.317   640  2029 V WifiService: Clearing REDACT_FOR_LOCAL_MAC_ADDRESS for com.android.settings(uid=1000)
+12-01 20:22:18.317   640  2029 V WifiService: Clearing REDACT_FOR_NETWORK_SETTINGS for com.android.settings(uid=1000)
+12-01 20:22:18.317   640  2029 V WifiService: Clearing REDACT_FOR_ACCESS_FINE_LOCATION for com.android.settings(uid=1000)
+12-01 20:22:18.360   640  1991 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:18.374   640  1347 I WifiService: removeWifiStateChangedListener uid=1000
+12-01 20:22:18.902   449   483 I netd    : tetherGetStats() -> {[]} <0.38ms>
+12-01 20:22:21.697   449   483 I netd    : tetherGetStats() -> {[]} <2.12ms>
+12-01 20:22:22.543   640   700 I WifiService: isFeatureSupported uid=1000 returns [WIFI_FEATURE_INFRA, WIFI_FEATURE_P2P, WIFI_FEATURE_MOBILE_HOTSPOT, WIFI_FEATURE_WPA3_SAE, WIFI_FEATURE_WPA3_SUITE_B, WIFI_FEATURE_OWE, WIFI_FEATURE_DPP, WIFI_FEATURE_AP_RAND_MAC, WIFI_FEATURE_MBO, WIFI_FEATURE_FILS_SHA256, WIFI_FEATURE_FILS_SHA384, WIFI_FEATURE_SAE_PK, WIFI_FEATURE_DPP_ENROLLEE_RESPONDER, WIFI_FEATURE_PASSPOINT_TERMS_AND_CONDITIONS, WIFI_FEATURE_WFD_R2, WIFI_FEATURE_DECORATED_IDENTITY, WIFI_FEATURE_TRUST_ON_FIRST_USE, WIFI_FEATURE_SET_TLS_MINIMUM_VERSION, WIFI_FEATURE_TLS_V1_3, WIFI_FEATURE_WEP, WIFI_FEATURE_WPA_PERSONAL]
+12-01 20:22:23.566   449   483 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-01 20:22:26.530   449   483 I netd    : tetherGetStats() -> {[]} <0.47ms>
+12-01 20:22:28.006   449   483 I netd    : tetherGetStats() -> {[]} <0.35ms>
+12-01 20:22:32.538   449   483 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-01 20:22:33.795   449   483 I netd    : tetherGetStats() -> {[]} <1.18ms>
+12-01 20:22:37.950   449   483 I netd    : tetherGetStats() -> {[]} <0.64ms>
+12-01 20:22:38.775   640   936 D ConnectivityService: releasing NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-01 20:22:38.776   640   936 D ConnectivityService: releasing NetworkRequest [ REQUEST id=108, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-01 20:22:38.776   640   936 D ConnectivityService: releasing NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-01 20:22:38.776   640   936 D ConnectivityService: releasing NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-01 20:22:38.776   640   936 D ConnectivityService: releasing NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-01 20:22:40.261   449   483 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-01 20:22:44.275   449   483 I netd    : tetherGetStats() -> {[]} <0.43ms>
+12-01 20:22:47.462   640  2002 D ConnectivityService: requestNetwork for uid/pid:10136/4467 activeRequest: null callbackRequest: 179 [NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10136 RequestorUid: 10136 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:47.465   640   936 D ConnectivityService: NetReassign [180 : null → 101] [c 0] [a 0] [i 2]
+12-01 20:22:47.466   449   483 I netd    : tetherGetStats() -> {[]} <0.24ms>
+12-01 20:22:48.836   449   483 I netd    : tetherGetStats() -> {[]} <2.06ms>
+12-01 20:22:49.322   640  2026 I WifiService: isScanAlwaysAvailable uid=1000
+12-01 20:22:49.617   640  1921 I WifiService: getConfiguredNetworks uid=1000
+12-01 20:22:49.627   640  1097 I WifiService: getPasspointConfigurations uid=1000
+12-01 20:22:49.628   640  1097 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:49.690   640  1921 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:22:49.930   640  2026 I WifiService: isScanAlwaysAvailable uid=1000
+12-01 20:22:49.947   640   744 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:22:49.955   640  2014 I WifiService: getConfiguredNetworks uid=1000
+12-01 20:22:49.955   640  2014 I WifiService: getPasspointConfigurations uid=1000
+12-01 20:22:49.955   640  2014 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:50.022   640   744 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:22:50.034   640  2002 I WifiService: getSoftApConfiguration uid=1000
+12-01 20:22:50.186  1350  2084 W GLSUser : 	at m1.ng.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-01 20:22:50.186  1350  2084 W GLSUser : 	at m1.md.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):21)
+12-01 20:22:50.186  1350  2084 W GLSUser : 	at m1.lx.run(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):31)
+12-01 20:22:50.210   449   483 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-01 20:22:51.635   640  2014 D ConnectivityService: requestNetwork for uid/pid:10147/5790 activeRequest: null callbackRequest: 181 [NetworkRequest [ REQUEST id=182, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:51.638   640   936 D ConnectivityService: NetReassign [182 : null → 101] [c 0] [a 0] [i 1]
+12-01 20:22:52.165   640  2014 I WifiService: addWifiStateChangedListener uid=1000
+12-01 20:22:52.171   640  1097 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:52.181   640  2014 D ConnectivityService: requestNetwork for uid/pid:1000/1277 activeRequest: null callbackRequest: 184 [NetworkRequest [ REQUEST id=185, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 1 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:52.182   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 2]
+12-01 20:22:52.183   640   936 D ConnectivityService: NetReassign [185 : null → 101] [c 0] [a 0] [i 1]
+12-01 20:22:52.184   640  2014 I WifiService: getPrivilegedConfiguredNetworks uid=1000
+12-01 20:22:52.185   640  2014 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:52.191   640  2014 I WifiService: getPasspointConfigurations uid=1000
+12-01 20:22:52.191   640  1097 I WifiService: getScanResults uid=1000
+12-01 20:22:52.191   640  1097 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:52.191   640  1097 I WifiService: getScanResults uid=1000
+12-01 20:22:52.193   640  1097 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:52.193   640  1097 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 20:22:52.193   640  2014 I WifiService: getMatchingPasspointConfigurations uid=1000
+12-01 20:22:52.193   640  2014 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 20:22:52.194   640  2014 I WifiService: getMatchingOsuProviders uid=1000
+12-01 20:22:52.194   640  2014 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 20:22:52.194   640  2014 I WifiService: getMatchingPasspointConfigsForOsuProviders uid=1000
+12-01 20:22:52.194   640  2014 I WifiService: getCurrentNetwork uid=1000
+12-01 20:22:52.194   640  2014 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:52.195   640  2014 I WifiService: getConnectionInfo uid=1000
+12-01 20:22:52.195   640  2014 V WifiService: Clearing REDACT_FOR_LOCAL_MAC_ADDRESS for com.android.settings(uid=1000)
+12-01 20:22:52.195   640  2014 V WifiService: Clearing REDACT_FOR_NETWORK_SETTINGS for com.android.settings(uid=1000)
+12-01 20:22:52.195   640  2014 V WifiService: Clearing REDACT_FOR_ACCESS_FINE_LOCATION for com.android.settings(uid=1000)
+12-01 20:22:52.531   640  2002 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:52.780   640  1097 I WifiService: removeWifiStateChangedListener uid=1000
+12-01 20:22:52.998   640  1291 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:53.045   640  1097 I WifiService: addWifiStateChangedListener uid=1000
+12-01 20:22:53.053   640  1097 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:53.072   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:22:53.074   640  2014 D ConnectivityService: requestNetwork for uid/pid:1000/1277 activeRequest: null callbackRequest: 188 [NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.android.settings UnderlyingNetworks: Null] ]] callback flags: 1 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+12-01 20:22:53.082   640  2014 I WifiService: getPrivilegedConfiguredNetworks uid=1000
+12-01 20:22:53.082   640   936 D ConnectivityService: NetReassign [189 : null → 101] [c 0] [a 1] [i 4]
+12-01 20:22:53.086   640  2014 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:53.088   640  2014 I WifiService: getPasspointConfigurations uid=1000
+12-01 20:22:53.088   640  2014 I WifiService: getScanResults uid=1000
+12-01 20:22:53.090   640  2014 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:53.093   640  2014 I WifiService: getScanResults uid=1000
+12-01 20:22:53.093   640  2014 I WifiService: isFeatureSupported uid=1000 returns [WIFI_FEATURE_INFRA, WIFI_FEATURE_P2P, WIFI_FEATURE_MOBILE_HOTSPOT, WIFI_FEATURE_WPA3_SAE, WIFI_FEATURE_WPA3_SUITE_B, WIFI_FEATURE_OWE, WIFI_FEATURE_DPP, WIFI_FEATURE_AP_RAND_MAC, WIFI_FEATURE_MBO, WIFI_FEATURE_FILS_SHA256, WIFI_FEATURE_FILS_SHA384, WIFI_FEATURE_SAE_PK, WIFI_FEATURE_DPP_ENROLLEE_RESPONDER, WIFI_FEATURE_PASSPOINT_TERMS_AND_CONDITIONS, WIFI_FEATURE_WFD_R2, WIFI_FEATURE_DECORATED_IDENTITY, WIFI_FEATURE_TRUST_ON_FIRST_USE, WIFI_FEATURE_SET_TLS_MINIMUM_VERSION, WIFI_FEATURE_TLS_V1_3, WIFI_FEATURE_WEP, WIFI_FEATURE_WPA_PERSONAL]
+12-01 20:22:53.101   640  1291 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:53.105   640  1291 I WifiService: getMatchingPasspointConfigurations uid=1000
+12-01 20:22:53.107   640  1291 I WifiService: getMatchingOsuProviders uid=1000
+12-01 20:22:53.108   640  1291 I WifiService: getMatchingPasspointConfigsForOsuProviders uid=1000
+12-01 20:22:53.109   640  1291 I WifiService: getCurrentNetwork uid=1000
+12-01 20:22:53.122   640  2014 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:53.134   640  1291 I WifiService: getConnectionInfo uid=1000
+12-01 20:22:53.134   640  1291 V WifiService: Clearing REDACT_FOR_LOCAL_MAC_ADDRESS for com.android.settings(uid=1000)
+12-01 20:22:53.134   640  1291 V WifiService: Clearing REDACT_FOR_NETWORK_SETTINGS for com.android.settings(uid=1000)
+12-01 20:22:53.134   640  1291 V WifiService: Clearing REDACT_FOR_ACCESS_FINE_LOCATION for com.android.settings(uid=1000)
+12-01 20:22:53.870   640  2014 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:53.870   640  2014 I WifiService: getScanResults uid=1000
+12-01 20:22:53.876   640  2014 I WifiService: getWifiConfigsForMatchedNetworkSuggestions uid=1000
+12-01 20:22:53.876   640  2014 I WifiService: getMatchingPasspointConfigurations uid=1000
+12-01 20:22:53.876   640  2014 I WifiService: getMatchingOsuProviders uid=1000
+12-01 20:22:53.876   640  2014 I WifiService: getMatchingPasspointConfigsForOsuProviders uid=1000
+12-01 20:22:53.877   640  2014 I WifiService: startScan uid=1000
+12-01 20:22:54.020   640  1291 I WifiService: getWifiEnabledState uid=1000 state=3
+12-01 20:22:54.043   640  1291 I WifiService: removeWifiStateChangedListener uid=1000
+12-01 20:22:54.050   449   483 I netd    : tetherGetStats() -> {[]} <0.41ms>
+12-01 20:22:55.185   449   483 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-01 20:22:56.566   449   483 I netd    : tetherGetStats() -> {[]} <0.37ms>
+12-01 20:22:57.681   640  2014 I WifiService: getScanResults uid=10185
+12-01 20:22:57.681   640  1291 I WifiService: getScanResults uid=10185
+12-01 20:22:58.821   449   483 I netd    : tetherGetStats() -> {[]} <0.29ms>
+12-01 20:23:02.229   449   483 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-01 20:23:04.019   640  1099 I WifiService: getScanResults uid=10185
+12-01 20:23:04.020   640  1291 I WifiService: getScanResults uid=10185
+12-01 20:23:06.019   449   483 I netd    : tetherGetStats() -> {[]} <1.57ms>
+12-01 20:23:17.502   449   483 I netd    : tetherGetStats() -> {[]} <0.49ms>
+12-01 20:23:19.533   449   483 I netd    : tetherGetStats() -> {[]} <2.57ms>
+12-01 20:23:20.707   449   483 I netd    : tetherGetStats() -> {[]} <1.94ms>
+12-01 20:23:23.551   640   700 I WifiService: isFeatureSupported uid=1000 returns [WIFI_FEATURE_INFRA, WIFI_FEATURE_P2P, WIFI_FEATURE_MOBILE_HOTSPOT, WIFI_FEATURE_WPA3_SAE, WIFI_FEATURE_WPA3_SUITE_B, WIFI_FEATURE_OWE, WIFI_FEATURE_DPP, WIFI_FEATURE_AP_RAND_MAC, WIFI_FEATURE_MBO, WIFI_FEATURE_FILS_SHA256, WIFI_FEATURE_FILS_SHA384, WIFI_FEATURE_SAE_PK, WIFI_FEATURE_DPP_ENROLLEE_RESPONDER, WIFI_FEATURE_PASSPOINT_TERMS_AND_CONDITIONS, WIFI_FEATURE_WFD_R2, WIFI_FEATURE_DECORATED_IDENTITY, WIFI_FEATURE_TRUST_ON_FIRST_USE, WIFI_FEATURE_SET_TLS_MINIMUM_VERSION, WIFI_FEATURE_TLS_V1_3, WIFI_FEATURE_WEP, WIFI_FEATURE_WPA_PERSONAL]
+12-01 20:23:25.794   449   483 I netd    : tetherGetStats() -> {[]} <0.50ms>
+12-01 20:23:27.185   449   483 I netd    : tetherGetStats() -> {[]} <10.37ms>
+12-01 20:23:27.349   640   744 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:23:27.438   640  1099 D ConnectivityService: requestNetwork for uid/pid:10147/5790 activeRequest: null callbackRequest: 191 [NetworkRequest [ REQUEST id=192, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10147 RequestorUid: 10147 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-01 20:23:27.442   640   936 D ConnectivityService: NetReassign [192 : null → 101] [c 0] [a 1] [i 1]
+12-01 20:23:27.451   640   936 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-01 20:23:27.550   640  2026 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:23:28.630   449   483 I netd    : tetherGetStats() -> {[]} <0.38ms>
+12-01 20:23:29.611   640  1291 I WifiService: getWifiEnabledState uid=10147 state=3
+12-01 20:23:33.797   449   483 I netd    : tetherGetStats() -> {[]} <0.39ms>
+12-01 20:23:35.878   449   483 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-01 20:23:38.914   640  2014 I WifiService: setWifiEnabled package=com.android.shell uid=2000 enable=false isPrivileged=true
+12-01 20:23:38.919   640  2014 I WifiService: getWifiEnabledState uid=10185 state=0
+12-01 20:23:38.924   640  2014 I WifiService: getWifiEnabledState uid=10185 state=0
+12-01 20:23:38.927   640   640 I WifiService: getWifiEnabledState uid=1000 state=0
+12-01 20:23:38.927   640   640 I WifiService: isScanAlwaysAvailable uid=1000
+12-01 20:23:38.939   640  2014 I WifiService: getWifiEnabledState uid=10185 state=1
+12-01 20:23:38.939   640   640 I WifiService: getWifiEnabledState uid=1000 state=1
+12-01 20:23:38.939   640   640 I WifiService: isScanAlwaysAvailable uid=1000
+12-01 20:23:38.941   640  2014 I WifiService: getWifiEnabledState uid=10185 state=1
+12-01 20:23:39.016   449   483 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-01 20:23:39.039   640   936 D ConnectivityService: [101 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTED to DISCONNECTED
+12-01 20:23:39.039   640   936 D ConnectivityService: [101 CELLULAR] disconnected, was satisfying 70
+12-01 20:23:39.048   449   483 I netd    : idletimerRemoveInterface(eth0, 10, 101) <4.25ms>
+12-01 20:23:39.050   640  1347 D SupplicantStaIfaceHalAidlImpl: ISupplicantStaIfaceCallback.onNetworkRemoved id=0 received
