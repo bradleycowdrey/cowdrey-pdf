@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Every platform shares one version number.
 
+## 2.1.1 — Terms of Use and Privacy
+
+Cowdrey.PDF now asks you to agree to the Terms of Use and Privacy (bradcowdrey.com/legal) the first time it opens, as Cowdrey.MD does, and asks again when they change, but never more than once a month. The app knows the terms it was built with and looks for newer ones online at most once a day (the same TERMS.md that Cowdrey.MD uses); offline, the terms it was built with are the newest it knows, so agreeing never needs a connection. Agreeing stores a fingerprint of those terms on your device; nothing is sent anywhere, and your PDFs stay on your device. The same on the web, the Mac (direct download and Mac App Store), iPhone, iPad and Android.
+
 ## 2.1.0 — on the App Store for iPhone and iPad
 
 The version number moves to 2.1 to line up with the other Cowdrey apps. On iPhone and iPad, Cowdrey.PDF is now on the App Store: https://apps.apple.com/app/id6834950576 (TestFlight stays open for early versions). Everything else is as in 1.1.0 below.

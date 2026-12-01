@@ -70,6 +70,8 @@ async function app(kind, h) {
   p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
   await p.addInitScript(native, kind === 'mac');
   const body = html(d);
+  // The terms built into the app count as agreed, so their first-open dialog is never in a picture.
+  await p.addInitScript((h) => localStorage.setItem('cowdrey.pdf:terms', JSON.stringify(h)), /TERMS_BUILT = \{ hash: '([0-9a-f]{8})'/.exec(body)[1]);
   await ctx.route('**/*', (r) => {
     const u = r.request().url();
     if (u === 'https://app.test/') return r.fulfill({ body, contentType: 'text/html' });

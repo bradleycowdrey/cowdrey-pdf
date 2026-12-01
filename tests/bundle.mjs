@@ -13,12 +13,18 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(fs.readFileSync(p));
 }).listen(0);
 const browser = await pw.chromium.launch(); const page = await browser.newPage();
-const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/^https:\/\/raw\.githubusercontent\.com\/bradleycowdrey\/cowdrey-md\//.test(m.location().url || '') && errors.push(m.text())); // (the newest terms can't be looked up offline)
 await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
 let ok = false;
 try {
   if (process.env.DARK) await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(`http://127.0.0.1:${srv.address().port}/`);
+  // First open, offline: the terms are asked about, and agreeing works with the fingerprint built into the app.
+  await page.waitForSelector('#dialog[open]', { timeout: 15000 });
+  if (!/Terms of Use and Privacy/.test(await page.textContent('#dlgTitle'))) throw new Error('The first open did not ask to agree to the terms');
+  await page.click('#dialog .dlg-foot .btn.primary');
+  const built = /TERMS_BUILT = \{ hash: '([0-9a-f]{8})'/.exec(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'))[1];
+  await page.waitForFunction((h) => localStorage.getItem('cowdrey.pdf:terms') === JSON.stringify(h) && !document.querySelector('#dialog[open]'), built, { timeout: 10000 });
   if (fs.readdirSync(path.join(dist, 'vendor'), { recursive: true }).some((f) => f.endsWith('.mjs'))) throw new Error('a vendored file still ends in .mjs');
   await page.setInputFiles('#fileInput', { name: 'sample.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(path.join(root, 'tests/fixtures/sample.pdf')) });
   await page.waitForFunction(() => document.querySelectorAll('.page canvas').length === 3, null, { timeout: 15000 });

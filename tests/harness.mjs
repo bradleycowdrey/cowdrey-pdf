@@ -6,9 +6,13 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const NM = path.join(root, 'desktop/node_modules');
 let browser;
 export const missing = new Set();
-export async function open({ width = 1440, height = 900, scheme = 'dark', fresh = true, ua, touch = false, init, scale = 1 } = {}) {
+// The fingerprint of the terms built into the app (build.py): tests start with them agreed, unless they pass agreed: false.
+export const termsHash = () => /TERMS_BUILT = \{ hash: '([0-9a-f]{8})'/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[1];
+export const agreeTerms = (ctx) => ctx.addInitScript((h) => { if (!localStorage.getItem('cowdrey.pdf:terms')) localStorage.setItem('cowdrey.pdf:terms', JSON.stringify(h)); }, termsHash());
+export async function open({ width = 1440, height = 900, scheme = 'dark', fresh = true, ua, touch = false, init, scale = 1, agreed = true, routes = [] } = {}) {
   browser ||= await pw.chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: scale, acceptDownloads: true, hasTouch: touch, ...(ua ? { userAgent: ua } : {}) });
+  if (agreed) await agreeTerms(ctx); // (for every page of this context, also ones a test opens itself)
   const page = await ctx.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
   if (init) await (Array.isArray(init) ? page.addInitScript(init[0], init[1]) : page.addInitScript(init));
@@ -17,6 +21,9 @@ export async function open({ width = 1440, height = 900, scheme = 'dark', fresh 
   await ctx.route('**/*', (r) => {
     const u = r.request().url();
     if (u === 'https://app.test/') return r.fulfill({ body: html, contentType: 'text/html' });
+    for (const [match, reply] of routes) if (match.test(u)) return reply(r);
+    // The newest terms (Cowdrey.MD's TERMS.md on GitHub), as the app looks them up: the same as this repo's copy.
+    if (u === 'https://raw.githubusercontent.com/bradleycowdrey/cowdrey-md/main/TERMS.md') return r.fulfill({ body: fs.readFileSync(path.join(root, 'TERMS.md')), contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' } });
     const m = u.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.+)$/);
     if (m) { const f = path.join(NM, m[1], m[2]); if (fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.svg') ? 'image/svg+xml' : 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); missing.add(u); }
     return r.abort();

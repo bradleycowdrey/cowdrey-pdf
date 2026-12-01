@@ -27,7 +27,8 @@ export default async (h) => {
     await p.keyboard.press('Escape');
     await p.evaluate(() => window.__cowdreyPdf.run && window.__cowdreyPdf.run('checkUpdates'));
     await p.waitForTimeout(300);
-    eq(await p.evaluate(() => window.__fetched.filter((u) => /github|updater/.test(u))), [], 'never asks GitHub or the updater');
+    // (the newest Terms of Use, Cowdrey.MD's TERMS.md, are looked up as in every build: that is not an update check)
+    eq(await p.evaluate(() => window.__fetched.filter((u) => /github|updater/.test(u) && !/\/cowdrey-md\/main\/TERMS\.md$/.test(u))), [], 'never asks GitHub or the updater');
     eq(p.errors, []); await p.ctx.close();
   });
 

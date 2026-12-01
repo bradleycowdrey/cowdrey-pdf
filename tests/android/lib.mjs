@@ -103,6 +103,8 @@ export async function connect(timeout = 60000) {
   page.on('pageerror', (e) => { page.errors.push(e.message); log('  [page error]', e.message); });
   page.on('console', (m) => { const t = m.text(); if (m.type() === 'error' || m.type() === 'warning' || /fake worker|OCR:/i.test(t)) log(`  [console.${m.type()}]`, t.slice(0, 400)); if (m.type() === 'error') page.errors.push(t); });
   await page.waitForFunction(() => window.__cowdreyPdf, null, { timeout: 30000 });
+  // The terms count as agreed (the app's hook for automated checks), so the first-open dialog never covers a scenario.
+  await page.evaluate(() => window.__cowdreyQA && window.__cowdreyQA()).catch(() => {});
   page.setDefaultTimeout(30000);
   log('  connected to the web view of', PKG, 'pid', p, page.url());
   return page;

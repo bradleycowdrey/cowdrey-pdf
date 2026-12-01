@@ -24,6 +24,18 @@ html = html.replace('/*PDFJS_CSS*/', first_block('.textLayer') + '\n' + first_bl
 app_js = (root / 'src/app.js').read_text()
 features = sorted((root / 'src/features').glob('*.js')) if (root / 'src/features').is_dir() else []
 app_js = app_js.replace('/*FEATURES*/', '\n'.join(f'// ---- src/features/{f.name}\n' + f.read_text() for f in features))
+# The terms as they are at build time: their fingerprint and date go into the app, so it can tell when the terms have
+# changed since someone agreed (see askTerms in app.js, which uses the same hash). The same hash as Cowdrey.MD's
+# build.py, so one TERMS.md gives one fingerprint in every Cowdrey app.
+import re
+def terms_hash(text):
+    h = 0x811c9dc5  # FNV-1a, 32-bit, over the UTF-8 bytes of the text with line endings normalized
+    for byte in text.replace('\r\n', '\n').strip().encode('utf-8'):
+        h = ((h ^ byte) * 0x01000193) & 0xffffffff
+    return format(h, '08x')
+terms = (root / 'TERMS.md').read_text()
+terms_date = (re.search(r'Last updated:\s*([^·\n]+?)\s*(?:·|$)', terms, re.M) or [None, ''])[1]
+app_js = app_js.replace('__TERMS_HASH__', terms_hash(terms)).replace('__TERMS_DATE__', terms_date)
 html = html.replace('/*APP_JS*/', app_js)
 # The app icon (made from desktop/src-tauri/icons/ios-source.png at 144 px), embedded for the title bar and About.
 html = html.replace('__APP_ICON__', 'data:image/png;base64,' + base64.b64encode((root / 'desktop/src-tauri/icons/about-icon.png').read_bytes()).decode())
