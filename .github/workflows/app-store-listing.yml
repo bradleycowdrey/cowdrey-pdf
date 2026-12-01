@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       screenshots:
-        description: 'Capture the app again (iPhone and iPad in the iOS Simulator, Mac in a browser) and frame the screenshots to the family standard (published for review as an artifact)'
+        description: 'Capture the iPhone and iPad app again in the iOS Simulator and frame the screenshots to the family standard (published for review as an artifact; the Mac frames stay as they are)'
         type: boolean
         default: false
       upload:
@@ -125,7 +125,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" appstore-simulator-preview
 
   # The screenshots in the family standard (scripts/store-frames): made again when asked (iPhone and iPad from the
-  # Simulator captures above, the Mac in a browser), then checked (exact sizes, RGB without alpha, type sizes and
+  # Simulator captures above; the Mac frames as committed), then checked (exact sizes, RGB without alpha, type sizes and
   # positions) and published as an artifact for review.
   frames:
     name: Frame and check the App Store screenshots
@@ -149,14 +149,13 @@ jobs:
           name: simulator-captures
           path: ${{ runner.temp }}/raw
 
-      - name: Capture the Mac app and frame the screenshots
+      # iPhone and iPad only: the Mac frames stay the committed ones (made in a browser, which draws the same window).
+      - name: Frame the iPhone and iPad screenshots
         if: github.event_name == 'workflow_dispatch' && inputs.screenshots
         run: |
           set -o pipefail
           (cd desktop && npm ci)
           npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
-          python3 build.py
-          node tests/app-store-screens.mjs --raw="$RUNNER_TEMP/raw" --only=mac
           node tests/app-store-screens.mjs --raw="$RUNNER_TEMP/raw" --only=iphone,ipad --reuse
 
       - name: Check the screenshots against the family standard
