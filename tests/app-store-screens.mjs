@@ -32,7 +32,7 @@ const NM = path.join(root, 'desktop/node_modules');
 const L = require(path.join(NM, 'pdf-lib'));
 const { PDFDocument, StandardFonts, rgb } = L;
 const OUT = path.join(root, 'docs/app-store');
-const ARG = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
+const ARG = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : true]; }));
 const ONLY = ARG.only ? ARG.only.split(',') : ['iphone', 'ipad', 'mac'];
 const SHOTS = ARG.shots ? ARG.shots.split(',').map(Number) : null;
 const RAW = path.resolve(ARG.raw || path.join(root, 'tests/.app-store-raw'));
