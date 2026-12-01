@@ -932,7 +932,9 @@ button { font: inherit; color: inherit; }
 .mi .k { color: var(--ink-3); font-size: 12px; }
 .msep { height: 1px; background: var(--line); margin: 5px 6px; }
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0; width: min(480px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
-dialog[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+/* A dialog is centred between the system bars (a phone's status and navigation bars, a notch), so its buttons stay
+   clear of them without padding inside it (padding left an empty band under the buttons, and showed only there). */
+dialog[open] { display: flex; flex-direction: column; top: env(safe-area-inset-top, 0px); bottom: var(--sab, env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - var(--sab, env(safe-area-inset-bottom, 0px))); }
 dialog > .dlg-head, dialog > .dlg-foot { flex: none; }
 dialog > .dlg-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 dialog::backdrop { background: rgba(18, 12, 15, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
@@ -1048,7 +1050,7 @@ dialog::backdrop { background: rgba(18, 12, 15, .35); backdrop-filter: blur(6px)
     .tb-actions .btn, .tb-actions .icon-btn, .sb-pages { width: 44px; height: 44px; }
     .sb-zoom .icon-btn, #zoomLabel { min-width: 44px; height: 44px; }
   }
-  .dlg-foot { border-top: 1px solid var(--line); padding-bottom: max(14px, var(--sab, env(safe-area-inset-bottom, 0px))); }
+  .dlg-foot { border-top: 1px solid var(--line); }
 }
 /* a phone on its side: the bars get thinner and the ribbon shows icons only (the names stay for screen readers and
    tooltips), so the document keeps more than half of the height */

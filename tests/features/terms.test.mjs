@@ -66,6 +66,17 @@ export default async (h) => {
     }
   });
 
+  await test('terms: on an Android phone the dialog sits between the system bars, with no empty band under its buttons', async () => {
+    const p = await open({ agreed: false, width: 412, height: 915, scale: 2.625, touch: true, ua: 'Mozilla/5.0 (Linux; Android 16; Pixel) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36' });
+    await p.waitForSelector('#dialog[open]', { timeout: 5000 });
+    // the navigation bar's height, as the Android app tells the page (AndroidPdf.kt)
+    await p.evaluate(() => document.documentElement.style.setProperty('--sab', 'max(env(safe-area-inset-bottom, 0px), 48px)'));
+    const r = await p.$eval('#dialog', (d) => { const b = d.getBoundingClientRect(), k = d.querySelector('.dlg-foot .btn.primary').getBoundingClientRect(); return { t: b.top, bt: b.bottom, gap: b.bottom - k.bottom, h: innerHeight }; });
+    ok(r.bt <= r.h - 48 && r.t >= 0, 'clear of the navigation bar: ' + JSON.stringify(r));
+    ok(r.gap <= 18, 'no empty band under the buttons: ' + JSON.stringify(r));
+    await p.click('#dialog .btn.primary'); await settle(p, 200);
+    eq(await stored(p), BUILT); await p.ctx.close();
+  });
   await test('terms: offline, the first open still asks and agreeing works with the built-in fingerprint', async () => {
     // the harness answers nothing outside the app: the check on GitHub fails, as with no connection
     const p = await open({ agreed: false, routes: [[/raw\.githubusercontent\.com/, (r) => r.abort('internetdisconnected')]] });

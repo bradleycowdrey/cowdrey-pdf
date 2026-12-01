@@ -91,7 +91,9 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
   // its I agree button is tapped, as a person would, and the dialog must then be gone.
   // The document's name is the title once the PDF is open
   // (the title can be split over two pieces of text, for a middle ellipsis on a narrow screen)
-  const isAgree = (n) => /^I agree$/.test((n.text || n['content-desc'] || '').trim()) && n.w > 0;
+  // The I agree button, as TalkBack finds it: a Button. (The dialog's text also says "choose I agree", in bold, and
+  // the web view gives that bold text a node of its own with the same words; a tap there is a tap on the text.)
+  const isAgree = (n) => /Button$/.test(n.class || '') && /^I agree$/.test((n.text || n['content-desc'] || '').trim()) && n.w > 0;
   // The dialog animates in, so the button is tapped only once it has stayed in the same place for two reads in a
   // row, and tapped again (at most three times) if the dialog is still there afterwards: a tap that lands mid-animation
   // misses. Three taps on a settled button that leave the dialog up is a real failure.
@@ -104,8 +106,6 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
       const at = `${agree.x},${agree.y}`;
       if (at === last && taps < 3) {
         taps++; log(`  the Terms of Use and Privacy dialog: tapping I agree at ${at} (tap ${taps})`);
-        for (const n of nodes) if (n.text || n['content-desc'] || /WebView/.test(n.class || '')) log(`  DIAG ax: ${(n.class || '').split('.').pop()} "${(n.text || n['content-desc'] || '').slice(0, 30)}" ${n.bounds}`); // DIAG (temporary)
-        shot(`diag-before-tap-${taps}`); // DIAG (temporary)
         sh(`input tap ${agree.x} ${agree.y}`); last = ''; await sleep(2000);
       } else last = at;
       continue;
