@@ -92,18 +92,28 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
   // The document's name is the title once the PDF is open
   // (the title can be split over two pieces of text, for a middle ellipsis on a narrow screen)
   const isAgree = (n) => /^I agree$/.test((n.text || n['content-desc'] || '').trim()) && n.w > 0;
-  let shown = false, agreed = false;
-  for (const end = Date.now() + 90000; Date.now() < end && !(shown && agreed); await sleep(1000)) {
+  // The dialog animates in, so the button is tapped only once it has stayed in the same place for two reads in a
+  // row, and tapped again (at most three times) if the dialog is still there afterwards: a tap that lands mid-animation
+  // misses. Three taps on a settled button that leave the dialog up is a real failure.
+  let shown = false, asked = false, taps = 0, gone = false, last = '';
+  for (const end = Date.now() + 90000; Date.now() < end && !(shown && gone); await sleep(1000)) {
     const nodes = appNodes();
-    const agree = !agreed && nodes.find(isAgree);
-    if (agree) { log('  the Terms of Use and Privacy dialog: tapping I agree'); sh(`input tap ${agree.x} ${agree.y}`); agreed = true; await sleep(1500); continue; }
+    const agree = nodes.find(isAgree);
+    if (agree) {
+      asked = true; gone = false;
+      const at = `${agree.x},${agree.y}`;
+      if (at === last && taps < 3) {
+        taps++; log(`  the Terms of Use and Privacy dialog: tapping I agree at ${at} (tap ${taps})`);
+        sh(`input tap ${agree.x} ${agree.y}`); last = ''; await sleep(2000);
+      } else last = at;
+      continue;
+    }
+    if (asked) gone = true;
     shown = nodes.some((n) => /WebView/.test(n.class || '')) && (nodes.some((n) => (n.text || n['content-desc'] || '').includes(NAME)) || nodes.map((n) => n.text || '').join('').includes(NAME));
   }
-  ok(agreed, 'the Terms of Use and Privacy dialog asks on first open, with an I agree button');
+  ok(asked, 'the Terms of Use and Privacy dialog asks on first open, with an I agree button');
+  ok(gone, `the terms dialog is gone after I agree (${taps} tap${taps === 1 ? '' : 's'})`);
   ok(shown, `the title "${NAME}" shows`);
-  let gone = false;
-  for (const end = Date.now() + 10000; Date.now() < end && !gone; await sleep(1000)) gone = !appNodes().some(isAgree);
-  ok(gone, 'the terms dialog is gone after I agree');
   await sleep(3000);
   ok(A.pid(), 'the app is running');
   shot('release-open-dark');
