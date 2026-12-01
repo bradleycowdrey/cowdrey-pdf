@@ -1,0 +1,48 @@
+[02:26:07] listening on 8737
+[02:26:08] runtime iOS 26.5 com.apple.CoreSimulator.SimRuntime.iOS-26-5
+[02:26:08] app /Users/runner/work/_temp/Cowdrey.PDF.app com.bradcowdrey.cowdreypdf
+[02:26:08] iphone iPhone 17 Pro Max 71129464-6EF5-4D73-8815-3D093AE20810
+[02:29:47] iphone edit-text: launching (edit-text, attempt 1)
+[02:30:01] the app loaded the story player from its own address (tauri://localhost)
+[02:30:01] app: job {"kind":"iphone","story":"edit-text","id":"edit-text"} tauri://localhost 440x861 dpr 3 __TAURI__ true
+[02:30:10] app ready: {"job":{"kind":"iphone","story":"edit-text","id":"edit-text"},"errors":[]}
+[02:30:19] iphone edit-text: /Users/runner/work/_temp/sim/iphone-edit-text.png 1320 x 2868
+[02:30:19] iphone scans: launching (scans-to-text, attempt 1)
+[02:31:24] the app loaded the story player from run.mjs (fallback)
+[02:31:25] app: job {"kind":"iphone","story":"scans-to-text","id":"scans"} http://127.0.0.1:8737/app/index.html 440x956 dpr 3 __TAURI__ true
+[02:32:47] app ready: {"job":{"kind":"iphone","story":"scans-to-text","id":"scans"},"errors":[]}
+[02:33:06] iphone scans: /Users/runner/work/_temp/sim/iphone-scans-to-text.png 1320 x 2868
+[02:33:06] iphone fill-sign: launching (fill-and-sign, attempt 1)
+[02:33:15] app: job {"kind":"iphone","story":"fill-and-sign","id":"fill-sign"} tauri://localhost 440x861 dpr 3 __TAURI__ true
+[02:33:22] app ready: {"job":{"kind":"iphone","story":"fill-and-sign","id":"fill-sign"},"errors":[]}
+[02:33:26] iphone fill-sign: /Users/runner/work/_temp/sim/iphone-fill-and-sign.png 1320 x 2868
+[02:33:26] iphone comments: launching (comments, attempt 1)
+[02:33:34] app: job {"kind":"iphone","story":"comments","id":"comments"} tauri://localhost 440x956 dpr 3 __TAURI__ true
+[02:33:40] app ready: {"job":{"kind":"iphone","story":"comments","id":"comments"},"errors":[]}
+[02:33:45] iphone comments: /Users/runner/work/_temp/sim/iphone-comments.png 1320 x 2868
+[02:33:45] iphone redact: launching (redact, attempt 1)
+[02:33:51] app: job {"kind":"iphone","story":"redact","id":"redact"} tauri://localhost 440x956 dpr 3 __TAURI__ true
+[02:34:02] app ready: {"job":{"kind":"iphone","story":"redact","id":"redact"},"errors":[]}
+[02:34:05] iphone redact: /Users/runner/work/_temp/sim/iphone-redact.png 1320 x 2868
+[02:34:05] iphone pages: launching (organize-pages, attempt 1)
+[02:34:10] app: job {"kind":"iphone","story":"organize-pages","id":"pages"} tauri://localhost 440x861 dpr 3 __TAURI__ true
+[02:34:18] app ready: {"job":{"kind":"iphone","story":"organize-pages","id":"pages"},"errors":[]}
+[02:34:31] iphone pages: /Users/runner/work/_temp/sim/iphone-organize-pages.png 1320 x 2868
+[02:34:38] ipad iPad Pro 13-inch (M5) B646A125-5F00-44E2-BF28-AD39131F234C
+[02:38:19] ipad edit-text: launching (edit-text, attempt 1)
+[02:38:45] app: job {"kind":"ipad","story":"edit-text","id":"edit-text"} http://127.0.0.1:8737/app/index.html 1032x1376 dpr 2 __TAURI__ true
+[02:39:05] app fail: {"message":"no element for .page[data-n=\"1\"] .textLayer span \"quieter timetable\"","stack":"one@http://127.0.0.1:8737/app/index.html:329:71\nboundingBox@http://127.0.0.1:8737/app/index.html:333:41\ntapLine@http://127.0.0.1:8737/app/index.html:17:57"}
+[02:39:37] ipad edit-text: failed ({"message":"no element for .page[data-n=\"1\"] .textLayer span \"quieter timetable\"","stack":"one@http://127.0.0.1:8737/app/index.html:329:71\nboundingBox@http://127.0.0.1:8737/app/index.html:333:41\ntapLine@http://127.0.0.1:8737/app/index.html:17:57"}); screen in /Users/runner/work/_temp/sim/debug-ipad-edit-text-1.png
+[02:39:37] ipad edit-text: launching (edit-text, attempt 2)
+[02:39:58] app: job {"kind":"ipad","story":"edit-text","id":"edit-text"} tauri://localhost 1032x1376 dpr 2 __TAURI__ true
+[02:40:09] app ready: {"job":{"kind":"ipad","story":"edit-text","id":"edit-text"},"errors":[]}
+[02:40:29] ipad edit-text: /Users/runner/work/_temp/sim/ipad-edit-text.png 2064 x 2752
+[02:40:30] ipad scans: launching (scans-to-text, attempt 1)
+[02:40:52] app: job {"kind":"ipad","story":"scans-to-text","id":"scans"} tauri://localhost 1032x1376 dpr 2 __TAURI__ true
+[02:41:08] app ready: {"job":{"kind":"ipad","story":"scans-to-text","id":"scans"},"errors":[]}
+[02:41:16] ipad scans: /Users/runner/work/_temp/sim/ipad-scans-to-text.png 2064 x 2752
+[02:41:16] ipad fill-sign: launching (fill-and-sign, attempt 1)
+[02:41:25] app: job {"kind":"ipad","story":"fill-and-sign","id":"fill-sign"} tauri://localhost 1032x1376 dpr 2 __TAURI__ true
+[02:41:31] app ready: {"job":{"kind":"ipad","story":"fill-and-sign","id":"fill-sign"},"errors":[]}
+[02:41:34] ipad fill-sign: /Users/runner/work/_temp/sim/ipad-fill-and-sign.png 2064 x 2752
+[02:41:40] all captures made
