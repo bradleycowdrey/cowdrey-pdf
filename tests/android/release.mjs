@@ -104,6 +104,8 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
       const at = `${agree.x},${agree.y}`;
       if (at === last && taps < 3) {
         taps++; log(`  the Terms of Use and Privacy dialog: tapping I agree at ${at} (tap ${taps})`);
+        for (const n of nodes) if (n.text || n['content-desc'] || /WebView/.test(n.class || '')) log(`  DIAG ax: ${(n.class || '').split('.').pop()} "${(n.text || n['content-desc'] || '').slice(0, 30)}" ${n.bounds}`); // DIAG (temporary)
+        shot(`diag-before-tap-${taps}`); // DIAG (temporary)
         sh(`input tap ${agree.x} ${agree.y}`); last = ''; await sleep(2000);
       } else last = at;
       continue;

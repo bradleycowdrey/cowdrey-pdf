@@ -394,6 +394,33 @@ await test('open with: a VIEW intent with a content:// address opens the PDF (co
   eq([await title(), info.pages], ['Intent test', 3]);
 });
 
+// DIAG (temporary): where the terms dialog is drawn vs where accessibility says it is
+await test('DIAG terms dialog geometry', async () => {
+  const geo = () => page.evaluate(() => {
+    const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+    const d = document.querySelector('#dialog'), se = document.scrollingElement;
+    const btn = [...d.querySelectorAll('.dlg-foot .btn')].pop();
+    return { open: d.open, scrollY, scrollX, seTop: se.scrollTop, seH: se.scrollHeight, seCH: se.clientHeight, bodyTop: document.body.scrollTop, inner: [innerWidth, innerHeight], dpr: devicePixelRatio,
+      vv: visualViewport && [visualViewport.offsetLeft, visualViewport.offsetTop, visualViewport.pageTop, visualViewport.width, visualViewport.height, visualViewport.scale],
+      html: r(document.documentElement), body: r(document.body), app: r(document.querySelector('.app')), dlg: r(d), btn: r(btn), head: r(d.querySelector('h2')),
+      sab: getComputedStyle(document.documentElement).getPropertyValue('--sab'), active: document.activeElement && (document.activeElement.tagName + ' ' + document.activeElement.textContent.slice(0, 20)),
+      overflowers: [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > innerHeight + 1 && getComputedStyle(e).position !== 'fixed' && b.height > 0; }).slice(0, 8).map((e) => e.tagName + '.' + String(e.className).split(' ')[0] + ' ' + JSON.stringify(r(e))) };
+  });
+  const ax = () => A.uiNodes().filter((n) => n.package === PKG && (n.text || n['content-desc'] || /WebView/.test(n.class || ''))).map((n) => `${n.class.split('.').pop()} "${(n.text || n['content-desc'] || '').slice(0, 30)}" ${n.bounds}`);
+  const dump = async (when) => { log(`  DIAG ${when} js:`, JSON.stringify(await geo())); for (const l of ax()) log(`  DIAG ${when} ax:`, l); shot('diag-' + when); };
+  await page.evaluate(() => { localStorage.removeItem('cowdrey.pdf:terms'); location.reload(); }).catch(() => {});
+  await sleep(4000);
+  page = await A.connect(60000).catch(() => page); // (connect agrees for QA; reload again without it)
+  await page.evaluate(() => { localStorage.removeItem('cowdrey.pdf:terms'); location.reload(); }).catch(() => {});
+  await sleep(6000);
+  await page.waitForFunction(() => document.querySelector('#dialog').open, null, { timeout: 20000 }).catch(() => log('  DIAG no dialog'));
+  await sleep(2000); await dump('reload');
+  await openBytes(fs.readFileSync(fixture('sample.pdf')), 'Diag.pdf').catch((e) => log('  DIAG openBytes', e.message));
+  await sleep(2000); await dump('pdf');
+  await page.evaluate(() => window.__cowdreyQA && window.__cowdreyQA());
+  await sleep(1000);
+});
+
 await test('the pages draw with pdf.js\'s own worker (not a fake one in the page), and pdf.js loads offline', async () => {
   const r = await page.evaluate(() => { const c = document.querySelector('.page canvas.pdf'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100 && d[i + 3] > 0) ink++; return { ink, worker: !globalThis.pdfjsWorker, scripts: [...document.scripts].map((s) => s.src).filter(Boolean).slice(0, 5) }; });
   log('  ', JSON.stringify(r));
