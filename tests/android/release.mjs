@@ -73,7 +73,7 @@ await step('installs; a release build (not debuggable, no web view debugging com
   ok(/cowdreypdf\//.test(comp), 'a launcher activity');
 });
 
-await step('opens a PDF handed over by Android (VIEW, content:// from Downloads, cold start)', async () => {
+await step('opens a PDF handed over by Android (VIEW, content:// from Downloads, cold start); agrees to the terms', async () => {
   sh(`rm -f '${A.DL}/${NAME}.pdf' '${A.DL}/${NAME} (1).pdf'`);
   adb('push', path.join(root, 'tests/fixtures/sample.pdf'), `${A.DL}/${NAME}.pdf`);
   sh(`am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://${A.DL}/${encodeURIComponent(NAME)}.pdf' > /dev/null`);
@@ -86,14 +86,24 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
   const r = sh(`am start -W -a android.intent.action.VIEW -t application/pdf -d content://media/external/downloads/${id} --grant-read-uri-permission -n ${comp}`).trim().replace(/\s+/g, ' ');
   log('  am start:', r.slice(0, 240));
   ok(!/Error|Exception/.test(r), r);
-  // the document's name is the title once the PDF is open
+  // A fresh install asks to agree to the Terms of Use and Privacy on first open (a modal dialog: until it is answered
+  // the page behind it is inert and out of the accessibility tree). There is no test driver in a release build, so
+  // its I agree button is tapped, as a person would, and the dialog must then be gone.
+  // The document's name is the title once the PDF is open
   // (the title can be split over two pieces of text, for a middle ellipsis on a narrow screen)
-  let shown = false;
-  for (const end = Date.now() + 90000; Date.now() < end && !shown; await sleep(1000)) {
+  const isAgree = (n) => /^I agree$/.test((n.text || n['content-desc'] || '').trim()) && n.w > 0;
+  let shown = false, agreed = false;
+  for (const end = Date.now() + 90000; Date.now() < end && !(shown && agreed); await sleep(1000)) {
     const nodes = appNodes();
+    const agree = !agreed && nodes.find(isAgree);
+    if (agree) { log('  the Terms of Use and Privacy dialog: tapping I agree'); sh(`input tap ${agree.x} ${agree.y}`); agreed = true; await sleep(1500); continue; }
     shown = nodes.some((n) => /WebView/.test(n.class || '')) && (nodes.some((n) => (n.text || n['content-desc'] || '').includes(NAME)) || nodes.map((n) => n.text || '').join('').includes(NAME));
   }
+  ok(agreed, 'the Terms of Use and Privacy dialog asks on first open, with an I agree button');
   ok(shown, `the title "${NAME}" shows`);
+  let gone = false;
+  for (const end = Date.now() + 10000; Date.now() < end && !gone; await sleep(1000)) gone = !appNodes().some(isAgree);
+  ok(gone, 'the terms dialog is gone after I agree');
   await sleep(3000);
   ok(A.pid(), 'the app is running');
   shot('release-open-dark');

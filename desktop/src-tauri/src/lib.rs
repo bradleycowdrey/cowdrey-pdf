@@ -451,7 +451,7 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_sharekit::init())
         .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, write_share_file, quit_app, allow_exit, hold_quit, tsa::tsa_post, tsa::pki_fetch]);
-    // Automated checks in the iPhone Simulator (see .github/workflows/ios-qa.yml): with COWDREY_QA set, the page
+    // Automated checks in the iPhone Simulator (a run with COWDREY_QA in the app's environment): with it set, the page
     // is told a few seconds after launch (window.__cowdreyQA in src/app.js): the terms count as agreed and their
     // dialog closes, so it never covers what the check photographs. The value is passed on but not used yet.
     // Nothing happens otherwise.
