@@ -125,4 +125,18 @@ export default async (h) => {
     p = await open({ agreed: false, init: seeded(BUILT, 5), routes: [github] }); await settle(p, 800);
     eq(await title(p), null, 'waits'); await p.ctx.close();
   });
+
+  await test('terms: an automated check (__cowdreyQA) also skips a terms dialog still waiting behind another one', async () => {
+    const p = await open({ agreed: false });
+    await p.waitForSelector('#dialog[open]', { timeout: 5000 });
+    await p.keyboard.press('Escape'); await settle(p, 200); // not agreed: asked again on the next look
+    await p.evaluate(() => window.__cowdreyPdf.run('about')); await settle(p, 300);
+    eq(await title(p), 'About Cowdrey.PDF');
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle(p, 200); // queued behind About
+    await p.evaluate(() => window.__cowdreyQA('panel'));
+    eq(await stored(p), BUILT, 'counts as agreed');
+    await p.click('#dialog .btn.primary'); await settle(p, 400);
+    eq(await title(p), null, 'the queued terms dialog does not show');
+    eq(p.errors, []); await p.ctx.close();
+  });
 };

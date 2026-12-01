@@ -3,7 +3,7 @@
 <!--
   Merged into the Info.plist of the Mac App Store build only (tauri.appstore.conf.json).
   ITSAppUsesNonExemptEncryption is false: the app ships no encryption of its own for communication. Its only network
-  use (OCR language data) is HTTPS through macOS itself, and Protect > Password encrypts a PDF with the PDF
+  use (OCR language data, and a daily look at the latest Terms of Use and Privacy) is HTTPS through macOS itself, and Protect > Password encrypts a PDF with the PDF
   standard's own algorithms (AES/RC4, from pdf-lib), as part of editing a document, which is exempt. This matches
   the iPhone and iPad build (ios-app.yml), so uploads need no export compliance answers.
 -->

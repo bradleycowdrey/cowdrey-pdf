@@ -8,7 +8,8 @@
     and write what is chosen in a Save panel (Save a copy, exports, extracted pages).
   - files.bookmarks.app-scope: security-scoped bookmarks (src/bookmarks.rs), so recent documents can be reopened,
     checked for changes on disk and saved back to after the app was quit.
-  - network.client: the only download is OCR language data for languages other than English (English is bundled).
+  - network.client: the only downloads are OCR language data for languages other than English (English is bundled)
+    and, at most once a day, the latest Terms of Use and Privacy (TERMS.md on GitHub) to see whether they changed.
   - print: Print uses the system print dialog.
   - application-identifier and team-identifier: must match the Mac App Store provisioning profile.
   No camera, microphone, location, contacts, downloads folder or other entitlements.

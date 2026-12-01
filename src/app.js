@@ -4101,7 +4101,7 @@ async function latestTerms() {
   const t = (d) => Date.parse(d) || 0;
   return t(TERMS_BUILT.date) > t(net.date) ? TERMS_BUILT : net;
 }
-let termsAsking = false;
+let termsAsking = false, termsQA = false;
 async function askTerms() {
   if (termsAsking) return;
   const agreed = store.get('terms', null);
@@ -4121,20 +4121,23 @@ async function termsDialog(updated, latest) {
   const newest = latest ? Promise.resolve(latest) : latestTerms();
   const link = `<a href="${LEGAL_URL}" target="_blank" rel="noopener">Terms of Use and Privacy</a>`;
   try {
-    const a = await dialog(updated ? 'Updated Terms of Use and Privacy' : 'Terms of Use and Privacy', updated
+    // Queued like any dialog, but skipped if an automated check (window.__cowdreyQA) agreed while it waited.
+    const shown = dialogChain.then(() => termsQA ? null : showDialog(updated ? 'Updated Terms of Use and Privacy' : 'Terms of Use and Privacy', updated
       ? `<p>The ${link} changed${latest && latest.date ? ` on ${esc(latest.date)}` : ''}. Please read them and choose <b>I agree</b> to keep using Cowdrey.PDF.</p>
         <p>Cowdrey.PDF is still free and provided as is, and your PDFs still stay on your device. Continuing to use Cowdrey.PDF means you accept the updated terms.</p>`
       : `<p>Cowdrey.PDF is free and provided as is, without warranty. You use it at your own risk, and you are responsible for keeping copies of your work.</p>
         <p>Your PDFs stay on your device. By choosing <b>I agree</b> and using Cowdrey.PDF, you agree to the ${link}.</p>`,
-      [{ label: 'Read the terms', stay: () => openExternal(LEGAL_URL) }, { label: 'I agree', value: 'agree', primary: true }]);
+      [{ label: 'Read the terms', stay: () => openExternal(LEGAL_URL) }, { label: 'I agree', value: 'agree', primary: true }]));
+    dialogChain = shown.catch(() => {});
+    const a = await shown;
     if (a !== 'agree') return;
     store.set('terms', (latest || TERMS_BUILT).hash); // at once, so it holds offline
     if (!latest) { const n = await newest; if (store.get('terms', null) === TERMS_BUILT.hash) store.set('terms', n.hash); }
   } finally { termsAsking = false; }
 }
 // Automated checks (the iPhone Simulator's COWDREY_QA in desktop/src-tauri/src/lib.rs, tests/android/lib.mjs): the
-// terms count as agreed, so the dialog never covers what is checked.
-window.__cowdreyQA = () => { if (!store.get('terms', null)) store.set('terms', TERMS_BUILT.hash); const d = $('#dialog'); if (termsAsking && d.open && $('#dlgTitle', d) && /Terms of Use/.test($('#dlgTitle', d).textContent)) $('[data-x]', d).click(); };
+// terms count as agreed, so the dialog never covers what is checked. The panel name COWDREY_QA passes is not used.
+window.__cowdreyQA = () => { termsQA = true; if (!store.get('terms', null)) store.set('terms', TERMS_BUILT.hash); const d = $('#dialog'); if (termsAsking && d.open && $('#dlgTitle', d) && /Terms of Use/.test($('#dlgTitle', d).textContent)) $('[data-x]', d).click(); };
 
 /* ---------------- commands, menus, ribbon ---------------- */
 const C = {};

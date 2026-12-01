@@ -452,7 +452,9 @@ pub fn run() {
         .plugin(tauri_plugin_sharekit::init())
         .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, write_share_file, quit_app, allow_exit, hold_quit, tsa::tsa_post, tsa::pki_fetch]);
     // Automated checks in the iPhone Simulator (see .github/workflows/ios-qa.yml): with COWDREY_QA set, the page
-    // opens that panel a few seconds after launch, so the check can photograph it. Nothing happens otherwise.
+    // is told a few seconds after launch (window.__cowdreyQA in src/app.js): the terms count as agreed and their
+    // dialog closes, so it never covers what the check photographs. The value is passed on but not used yet.
+    // Nothing happens otherwise.
     #[cfg(mobile)]
     let builder = builder.setup(|app| {
         if let Ok(kind) = std::env::var("COWDREY_QA") {
