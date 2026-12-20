@@ -71,14 +71,15 @@ jobs:
           name: Cowdrey.PDF-windows-${{ steps.out.outputs.version }}
           path: out/*
 
-      # Attached to the release of the same version, which the Mac workflow makes; if it isn't there yet, the
-      # installers stay on this run (above) and the next run attaches them.
+      # Attached to the release of the same version, which the Mac workflow makes after its (slower) build: waited for,
+      # up to an hour. If it never appears, the installers stay on this run (above) and the next run attaches them.
       - name: Attach the installers to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=${{ steps.out.outputs.version }}
+          for i in $(seq 1 60); do gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 && break; echo "waiting for release v$V"; sleep 60; done
           if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$V" out/* --clobber --repo "$GITHUB_REPOSITORY"
           else

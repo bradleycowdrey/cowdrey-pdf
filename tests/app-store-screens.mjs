@@ -15,6 +15,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { compose as frame, desktop, THEMES } from './store-frame.mjs';
+import { agreeTerms, TERMS_HASH } from './harness.mjs';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { try { pw = require(path.join(process.cwd(), 'node_modules/playwright')); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); } }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,6 +70,7 @@ async function app(kind, h) {
   const p = await ctx.newPage();
   p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
   await p.addInitScript(native, kind === 'mac');
+  await p.addInitScript(agreeTerms, TERMS_HASH); // the terms agreed to already: no question in the pictures
   const body = html(d);
   await ctx.route('**/*', (r) => {
     const u = r.request().url();

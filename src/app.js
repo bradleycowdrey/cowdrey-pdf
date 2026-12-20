@@ -1,7 +1,7 @@
 // Cowdrey.PDF by Bradley Cowdrey (bradcowdrey.com). A PDF viewer and editor in the spirit of Cowdrey.MD.
 // Pages are shown with pdf.js (Apache 2.0; its legacy build, which also runs on older iPhones, iPads and Android web views) and saved with pdf-lib (MIT). Nothing leaves the device.
 'use strict';
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/legacy/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/legacy/build/pdf.worker.min.mjs';
 // @cantoo/pdf-lib: pdf-lib (MIT) with password-protected PDFs added, so they can be saved with or without their password.
@@ -4287,6 +4287,7 @@ function showDialog(title, body, actions, setup) {
       const a = actions[+b.dataset.a];
       if (a.value === 'clear' && dlg.__clear) { dlg.__clear(); return; }
       if (a.value === 'place' && dlg.__get) { const data = dlg.__get(); if (!data) { toast(dlg.__empty ? dlg.__empty() : 'Draw your signature first'); return; } done({ value: 'place', data }); return; }
+      if (a.keep) { a.keep(); return; } // a button that does something and leaves the dialog open
       if (a.input) { done($('#dlgInput', dlg).value); return; }
       done(a.value ?? null);
     });
@@ -4324,8 +4325,70 @@ document.addEventListener('click', (e) => {
 function about() {
   dialog('About Cowdrey.PDF', `<div class="about"><img class="logo" src="__APP_ICON__" alt="" aria-hidden="true"><div><strong style="font-size:18px;color:var(--ink)">Cowdrey.PDF ${VERSION}</strong><br>by Bradley Cowdrey · <a href="https://bradcowdrey.com" target="_blank" rel="noopener">bradcowdrey.com</a></div></div>
   <p>A PDF viewer and editor in the spirit of Cowdrey.MD: read, mark up, sign, fill forms, and rearrange pages. Your PDFs stay on this device.</p>
-  <p style="font-size:12px">Built with pdf.js (Apache 2.0), pdf-lib (MIT) and Lucide (ISC). <a href="https://bradcowdrey.com/legal" target="_blank" rel="noopener">Terms of Use and Privacy</a></p>`, [{ label: 'Close', primary: true }]);
+  <p style="font-size:12px">Built with pdf.js (Apache 2.0), pdf-lib (MIT) and Lucide (ISC). <a href="${LEGAL_URL}" target="_blank" rel="noopener">Terms of Use and Privacy</a></p>`, [{ label: 'Close', primary: true }]);
 }
+
+/* ---------------- terms ---------------- */
+// Asked when the app first opens, and again when TERMS.md changes, but at most once every 30 days (TERMS.md, Sections
+// 2, 15 and 18). The newest known version is the one built into the app (build.py) or the one on GitHub, which
+// bradcowdrey.com/legal shows, read at most once a day; the request sends nothing about you or your documents.
+// Agreeing keeps the terms' fingerprint on this device. The same scheme as Cowdrey.MD, with the same fingerprint.
+const LEGAL_URL = 'https://bradcowdrey.com/legal';
+const TERMS_BUILT = { hash: '__TERMS_HASH__', date: '__TERMS_DATE__' };
+const TERMS_SOURCE = 'https://raw.githubusercontent.com/bradleycowdrey/cowdrey-md/main/TERMS.md';
+const TERMS_GAP = 30 * 864e5; // at most one request to agree a month
+function termsHash(text) {
+  let h = 0x811c9dc5; // FNV-1a, 32-bit, over the UTF-8 bytes, line endings normalized (as build.py)
+  for (const b of new TextEncoder().encode(text.replace(/\r\n/g, '\n').trim())) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+const termsDate = (t) => (/Last updated:\s*([^·\n]+?)\s*(?:·|$)/m.exec(t) || [, ''])[1];
+async function latestTerms() {
+  let net = store.get('termsLatest', null);
+  if (!net || Date.now() - (net.at || 0) > 864e5) {
+    try {
+      const r = await fetch(TERMS_SOURCE, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined });
+      if (r.ok) { const t = await r.text(); if (/^# Terms of Use/.test(t)) { net = { hash: termsHash(t), date: termsDate(t), at: Date.now() }; store.set('termsLatest', net); } }
+    } catch {} // offline: what is known
+  }
+  return newerTerms(net);
+}
+// The newer of the built-in terms and those last read from GitHub; on the same date, GitHub's copy (it may have been
+// corrected that day).
+function newerTerms(net = store.get('termsLatest', null)) {
+  if (!net || !net.hash) return TERMS_BUILT;
+  const t = (d) => Date.parse(d) || 0;
+  return t(TERMS_BUILT.date) > t(net.date) ? TERMS_BUILT : net;
+}
+let termsAsking = false;
+async function askTerms() {
+  if (termsAsking) return;
+  if (window.top !== window) return; // the live demo on the product page (in a frame): a visitor looking, not using it
+  const agreed = store.get('terms', null);
+  if (!agreed) { termsAsking = true; return termsDialog(false); } // first open: always, and right away
+  const latest = await latestTerms();
+  if (termsAsking || agreed === latest.hash) return;
+  if (Date.now() - (store.get('termsAskedAt', 0) || 0) < TERMS_GAP) return; // asked within the last month
+  termsAsking = true; termsDialog(true, latest);
+}
+async function termsDialog(updated, latest) {
+  store.set('termsAskedAt', Date.now());
+  const link = `<a href="${LEGAL_URL}" target="_blank" rel="noopener">Terms of Use and Privacy</a>`;
+  try {
+    const v = await dialog(updated ? 'Updated Terms of Use and Privacy' : 'Terms of Use and Privacy',
+      updated
+        ? `<p>The ${link} changed${latest && latest.date ? ` on ${esc(latest.date)}` : ''}. Please read them and choose <b>I agree</b> to keep using Cowdrey.PDF.</p>
+          <p>Cowdrey.PDF is still free and provided as is, and your PDFs still stay on your device. Continuing to use Cowdrey.PDF means you accept the updated terms.</p>`
+        : `<p>Cowdrey.PDF is free and provided as is, without warranty. You use it at your own risk, and you are responsible for keeping copies of your work.</p>
+          <p>Your PDFs stay on your device. By choosing <b>I agree</b> and using Cowdrey.PDF, you agree to the ${link}.</p>`,
+      [{ label: 'Read the terms', keep: () => openExternal(LEGAL_URL) }, { label: 'I agree', primary: true, value: 'agree' }],
+      (d) => d.classList.add('terms'));
+    if (v === 'agree') store.set('terms', (latest || newerTerms()).hash); // at once: nothing to wait for
+  } finally { termsAsking = false; $('#dialog').classList.remove('terms'); }
+}
+// For automation (the Android device test, the iPhone checks): agree as a person would, and close the question.
+TEST_HOOKS.agreeTerms = () => { store.set('terms', TERMS_BUILT.hash); store.set('termsAskedAt', Date.now()); const d = $('#dialog'); if (termsAsking && d.open && d.classList.contains('terms')) d.dispatchEvent(new Event('cancel', { cancelable: true })); };
+TEST_HOOKS.terms = { built: TERMS_BUILT, hash: termsHash, date: termsDate, latest: latestTerms, ask: askTerms };
 
 /* ---------------- commands, menus, ribbon ---------------- */
 const C = {};
@@ -4408,7 +4471,7 @@ function shortcutsDialog() {
   const row = ([l, k]) => `<span>${esc(l)}</span><span style="color:var(--ink-3);text-align:right">${esc(k)}</span>`;
   return dialog('Keyboard shortcuts', `<div style="display:grid;grid-template-columns:1fr auto;gap:6px 18px">${rows.map(row).join('')}</div>`, [{ label: 'Close', primary: true }]);
 }
-cmd('legal', { label: 'Terms of Use and Privacy', icon: 'scale', run: () => openExternal('https://bradcowdrey.com/legal') });
+cmd('legal', { label: 'Terms of Use and Privacy', icon: 'scale', run: () => openExternal(LEGAL_URL) });
 cmd('share', { label: 'Share…', icon: 'share', enabled: has, get hidden() { return (!NATIVE || WIN_APP) && !webCanSharePdf(); }, run: sharePdf });
 cmd('shareApp', { label: 'Share Cowdrey.PDF…', icon: 'heart', run: () => openShareApp() });
 cmd('checkUpdates', { label: 'Check for updates…', icon: 'refresh-cw', hidden: !(MAC_APP || ANDROID_APP) || APP_STORE_BUILD || WIN_APP, run: () => checkForUpdates(true) }); // Windows: new versions come as a new installer
@@ -5364,6 +5427,8 @@ async function beforeQuit() {
   const ask = !!(doc && doc.dirty);
   // Hold the quit before anything slow, so the app doesn't close before the question appears.
   if (ask) { quitAsked = true; await NATIVE.core.invoke('hold_quit', { hold: true }).catch(() => {}); }
+  // The terms question, if it is up, steps aside (unanswered) for the question about the changes.
+  if (ask && termsAsking && $('#dialog').open && $('#dialog').classList.contains('terms')) $('#dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
   clearTimeout(persistTimer);
   try { await persistNow(); } catch {}
   if (ask) {
@@ -5453,5 +5518,8 @@ serial(async () => {
 });
 if ((MAC_APP || ANDROID_APP) && !APP_STORE_BUILD && !WIN_APP && Date.now() - (store.get('updateChecked', 0) || 0) > 864e5) setTimeout(() => checkForUpdates(false), 8000);
 if (ANDROID_APP) androidStart();
+// The terms: once the document is back (or not), and whenever the app comes back to the front (apps stay open for days).
+serial(async () => { askTerms(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) askTerms(); });
 // For tests and automation
 window.__cowdreyPdf = { ...TEST_HOOKS, get doc() { return doc; }, openBytes, buildPdf, run, setTool, views: () => views, highlightSelection, get current() { return current; }, contentMap: (n) => contentMap(views[n].page), tokenize: (t) => tokenizeContent(t).length };

@@ -2,9 +2,9 @@
 
 A PDF viewer and editor by **Bradley Cowdrey** · [bradcowdrey.com](https://bradcowdrey.com)
 
-Cowdrey.PDF is Cowdrey.MD's sibling for PDFs: read, mark up, sign, fill forms and rearrange pages, with nothing leaving your device. Like Cowdrey.MD it is one self-contained web page, wrapped as an app for Mac, iPhone, iPad and Android.
+Cowdrey.PDF is Cowdrey.MD's sibling for PDFs: read, mark up, sign, fill forms and rearrange pages, with nothing leaving your device. Like Cowdrey.MD it is one self-contained web page, wrapped as an app for Mac, Windows, iPhone, iPad and Android.
 
-**Version 1.1.** Edit text in any language, OCR that cleans and straightens scans, certificate signing with revocation checks, real redaction, PDF/A and PDF/X, a form designer, compare, tables and summaries, accessibility tools and batch Actions, on top of everything in 1.0, on the web and in native apps for Mac, iPhone and iPad, and now Android (in testing, not yet on Google Play). A new icon and new App Store screenshots too. See the [changelog](CHANGELOG.md).
+**Version 2.2.** Files work as in Acrobat Pro and Word: Save writes back to the file, Save As makes the document the new file, Save a Copy, Rename, Duplicate and Export to Word, and Close and Quit ask Save, Don't Save or Cancel. And a new Windows app. On top of 2.1: certificate signing with revocation checks, OCR that cleans and straightens scans, real redaction, PDF/A and PDF/X, a form designer, compare, tables and summaries, accessibility tools and batch Actions, on the web and in native apps for Mac, Windows, iPhone and iPad, and Android (in testing). See the [changelog](CHANGELOG.md).
 
 **Free. Forever.** Open source under the MIT License.
 
@@ -13,7 +13,7 @@ Cowdrey.PDF is Cowdrey.MD's sibling for PDFs: read, mark up, sign, fill forms an
 | **Use it on the web** | [bradcowdrey.com/cowdrey-pdf/app](https://bradcowdrey.com/cowdrey-pdf/app) |
 | **Mac** | [Download Cowdrey.PDF.dmg](https://github.com/bradleycowdrey/cowdrey-pdf/releases/latest/download/Cowdrey.PDF.dmg) · signed and notarized by Apple · the Mac App Store version is coming |
 | **iPhone and iPad** | [Download on the App Store](https://apps.apple.com/app/id6834950576) · early versions on [TestFlight](https://testflight.apple.com/join/tr4eD534) |
-| **Windows** | New: [Download the installer](https://github.com/bradleycowdrey/cowdrey-pdf/releases/latest/download/Cowdrey.PDF-Setup.exe) for Windows 10 and 11 (64-bit), once a release carries it · built by [windows-app.yml](.github/workflows/windows-app.yml) · not yet code-signed, so SmartScreen asks before the first run |
+| **Windows** | New: [Download the installer](https://github.com/bradleycowdrey/cowdrey-pdf/releases/latest/download/Cowdrey.PDF-Setup.exe) for Windows 10 and 11 (64-bit) · built by [windows-app.yml](.github/workflows/windows-app.yml) · not yet code-signed, so SmartScreen asks before the first run |
 | **Android** | In testing · Google Play: a closed test is coming soon · each build's APK is attached to its [workflow run](https://github.com/bradleycowdrey/cowdrey-pdf/actions/workflows/android-app.yml) · see [docs/android.md](docs/android.md) |
 | **Product page** | [bradcowdrey.com/cowdrey-pdf](https://bradcowdrey.com/cowdrey-pdf) |
 

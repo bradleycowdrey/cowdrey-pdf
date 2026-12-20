@@ -6,17 +6,24 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const NM = path.join(root, 'desktop/node_modules');
 let browser;
 export const missing = new Set();
-export async function open({ width = 1440, height = 900, scheme = 'dark', fresh = true, ua, touch = false, init, scale = 1 } = {}) {
+// The terms, as build.py fingerprints them (FNV-1a over the UTF-8 text): a page opens having agreed to them already, and
+// with the newest terms known (so it doesn't ask or go online for them), unless a test asks for a first visit (agreed: false).
+export function termsHash(text) { let h = 0x811c9dc5; for (const b of Buffer.from(text.replace(/\r\n/g, '\n').trim())) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); }
+export const TERMS_HASH = termsHash(fs.readFileSync(path.join(root, 'TERMS.md'), 'utf8'));
+export const agreeTerms = (h) => { try { localStorage.setItem('cowdrey.pdf:terms', JSON.stringify(h)); localStorage.setItem('cowdrey.pdf:termsLatest', JSON.stringify({ hash: h, date: '', at: 9e15 })); } catch {} };
+export async function open({ width = 1440, height = 900, scheme = 'dark', fresh = true, ua, touch = false, init, scale = 1, agreed = true, terms } = {}) {
   browser ||= await pw.chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: scale, acceptDownloads: true, hasTouch: touch, ...(ua ? { userAgent: ua } : {}) });
   const page = await ctx.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
+  if (agreed) await page.addInitScript(agreeTerms, TERMS_HASH);
   if (init) await (Array.isArray(init) ? page.addInitScript(init[0], init[1]) : page.addInitScript(init));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push('console: ' + m.text()); });
   const html = fs.readFileSync(path.join(root, 'index.html'));
   await ctx.route('**/*', (r) => {
     const u = r.request().url();
     if (u === 'https://app.test/') return r.fulfill({ body: html, contentType: 'text/html' });
+    if (u === 'https://raw.githubusercontent.com/bradleycowdrey/cowdrey-md/main/TERMS.md') return r.fulfill({ body: terms ?? fs.readFileSync(path.join(root, 'TERMS.md')), contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' } });
     const m = u.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.+)$/);
     if (m) { const f = path.join(NM, m[1], m[2]); if (fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.svg') ? 'image/svg+xml' : 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); missing.add(u); }
     return r.abort();

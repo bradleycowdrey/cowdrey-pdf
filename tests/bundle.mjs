@@ -13,13 +13,16 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(fs.readFileSync(p));
 }).listen(0);
 const browser = await pw.chromium.launch(); const page = await browser.newPage();
-const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/raw\.githubusercontent\.com\/.*\/TERMS\.md$/.test(m.location().url || '') && errors.push(m.text())); // (the terms check, offline: expected)
 await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
 let ok = false;
 try {
   if (process.env.DARK) await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(`http://127.0.0.1:${srv.address().port}/`);
   if (fs.readdirSync(path.join(dist, 'vendor'), { recursive: true }).some((f) => f.endsWith('.mjs'))) throw new Error('a vendored file still ends in .mjs');
+  // the first open asks to agree to the terms, with no network (TERMS.md Section 2); agreed to
+  await page.waitForFunction(() => { const d = document.querySelector('#dialog'); return d.open && /Terms of Use/.test(d.textContent); }, null, { timeout: 10000 });
+  await page.click('#dialog .dlg-foot .btn.primary');
   await page.setInputFiles('#fileInput', { name: 'sample.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(path.join(root, 'tests/fixtures/sample.pdf')) });
   await page.waitForFunction(() => document.querySelectorAll('.page canvas').length === 3, null, { timeout: 15000 });
   const head = await page.evaluate(async () => String.fromCharCode(...(await window.__cowdreyPdf.buildPdf()).slice(0, 5)));
@@ -35,6 +38,6 @@ try {
   if (signed.length !== 1 || signed[0].status !== 'valid') throw new Error('Signing did not work offline: ' + JSON.stringify(signed));
   if (errors.length) throw new Error(errors.join('\n'));
   await page.screenshot({ path: process.env.SHOT || '/dev/null' }).catch(() => {});
-  ok = true; console.log('✓ the app bundle opens a PDF, saves it and signs it, offline');
+  ok = true; console.log('✓ the app bundle asks about the terms, opens a PDF, saves it and signs it, offline');
 } catch (e) { console.log('✗ the app bundle failed offline:', e.message, errors); }
 await browser.close(); srv.close(); process.exit(ok ? 0 : 1);

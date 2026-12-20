@@ -109,8 +109,10 @@ async function exportVia(p, kind, name, { scripts = 'cancel', timeout = 180000 }
     return { file: f, suggested: dl.suggestedFilename(), dialogs };
   } finally { p.off('download', onDl); }
 }
-// File > Save in the web app: a download of the whole document.
+// File > Save a copy in the web app: a download of the whole document (in a browser with no save dialog, as Chrome's
+// is in a headless test: Save a copy asks where, as Acrobat and Word do, where the browser has one).
 async function saveVia(p, name) {
+  await p.evaluate(() => { window.showSaveFilePicker = undefined; });
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), run(p, 'saveCopy')]);
   const f = path.join(out, name); await d.saveAs(f); await p.waitForTimeout(200); return f;
 }

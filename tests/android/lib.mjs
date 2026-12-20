@@ -104,6 +104,8 @@ export async function connect(timeout = 60000) {
   page.on('console', (m) => { const t = m.text(); if (m.type() === 'error' || m.type() === 'warning' || /fake worker|OCR:/i.test(t)) log(`  [console.${m.type()}]`, t.slice(0, 400)); if (m.type() === 'error') page.errors.push(t); });
   await page.waitForFunction(() => window.__cowdreyPdf, null, { timeout: 30000 });
   page.setDefaultTimeout(30000);
+  // The terms question on first open (TERMS.md Section 2): agreed to as a person would, so it covers nothing
+  await page.evaluate(() => window.__cowdreyPdf.agreeTerms && window.__cowdreyPdf.agreeTerms());
   log('  connected to the web view of', PKG, 'pid', p, page.url());
   return page;
 }

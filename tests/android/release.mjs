@@ -91,10 +91,15 @@ await step('opens a PDF handed over by Android (VIEW, content:// from Downloads,
   let shown = false;
   for (const end = Date.now() + 90000; Date.now() < end && !shown; await sleep(1000)) {
     const nodes = appNodes();
+    // on first open the app asks to agree to the terms (TERMS.md Section 2): agreed to, with a tap on the button (the
+    // dialog's text says "I agree" in bold too, a node of its own)
+    const agree = nodes.find((n) => /Button/.test(n.class || '') && /^I agree$/.test(n.text || n['content-desc'] || '') && n.w > 0);
+    if (agree) { log('  the terms question: I agree'); sh(`input tap ${agree.x} ${agree.y}`); await sleep(1500); continue; }
     shown = nodes.some((n) => /WebView/.test(n.class || '')) && (nodes.some((n) => (n.text || n['content-desc'] || '').includes(NAME)) || nodes.map((n) => n.text || '').join('').includes(NAME));
   }
   ok(shown, `the title "${NAME}" shows`);
   await sleep(3000);
+  { const agree = appNodes().find((n) => /Button/.test(n.class || '') && /^I agree$/.test(n.text || n['content-desc'] || '') && n.w > 0); if (agree) { log('  the terms question: I agree'); sh(`input tap ${agree.x} ${agree.y}`); await sleep(1500); } }
   ok(A.pid(), 'the app is running');
   shot('release-open-dark');
 });

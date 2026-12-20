@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Every platform shares one version number.
 
-## Unreleased — files work as in Acrobat Pro and Word, and a Windows app
+## 2.2.0 — files work as in Acrobat Pro and Word, and a Windows app
 
 Opening, saving, closing, renaming and exporting now behave the way Acrobat Pro and Word do, on the web, on the Mac and in the new Windows app.
 
@@ -15,6 +15,7 @@ Opening, saving, closing, renaming and exporting now behave the way Acrobat Pro 
 - **Export to Word (.docx)** (File menu, Export tab): the text of every page in paragraphs, headings in bold, a page break after each page.
 - **Open… picks several PDFs at once**, and dropping several PDFs opens each as its own document (Shift-drop still adds them to the open PDF). Opening a file that is already open, or already in Recent, no longer adds a second copy to Recent; if it had changes never saved to the file, you choose between those changes and the file as it is now.
 - **New blank PDF** has Ctrl+N (Cmd+N).
+- **The Terms of Use:** Cowdrey.PDF now asks you to agree to the [Terms of Use and Privacy](https://bradcowdrey.com/legal) when it first opens, and again when they change, no more than once a month, as the terms promised from the first version after 2.1.0. To know when they change it reads the terms from GitHub at most once a day (the same file Cowdrey.MD reads); the request sends nothing about you or your documents. Read the terms opens them; I agree is remembered on the device.
 - **Windows app (new):** Cowdrey.PDF for Windows 10 and 11, built by `.github/workflows/windows-app.yml` as an installer (.exe) and an .msi. PDFs open from Explorer (double-click, Open with); a PDF opened while the app is running goes to the open window. It keeps the app's own menus and ribbon, uses Ctrl shortcuts and Windows paths, saves back to the file, and shares through Windows' share window. Not yet code-signed, so Windows SmartScreen asks before the first run; no in-place updates yet (a new version is a new installer).
 
 ## 2.1.0 — on the App Store for iPhone and iPad

@@ -2,7 +2,7 @@
 
 Made from [`listing.json`](listing.json) by `.github/scripts/app_store_listing_md.py`: change listing.json and run the script, never this file by hand. listing.json is what `.github/scripts/app_store_listing.py` sends to App Store Connect. All counts are characters, measured on the exact text in the block (no trailing newline). Keywords are also counted in bytes.
 
-Version 2.1.0. Minimum OS: iOS 15.0 / iPadOS 15.0, macOS 11.0. No sign-in or demo account required.
+Version 2.2.0. Minimum OS: iOS 15.0 / iPadOS 15.0, macOS 11.0. No sign-in or demo account required.
 
 # iPhone and iPad
 
@@ -132,34 +132,31 @@ https://bradcowdrey.com/legal
 - Primary: Productivity
 - Secondary: Business
 
-## What's New in 2.1.0 (722/4000)
+## What's New in 2.2.0 (474/4000)
 
 ```
-Cowdrey.PDF 2.1, still entirely on your iPhone or iPad:
-- Sign with a certificate (PAdES), with an optional timestamp, and check signatures: certificate chain, changes after signing, and revocation when you ask
-- Save as PDF/A or PDF/X, and edit document properties and metadata
-- Compare two PDFs side by side, with the changes marked
-- Extract tables to CSV or Excel, and run the same steps on many PDFs
-- Text in any language is saved in embedded fonts
-- Better OCR: cleaner scans, pages turned upright, up to three languages at once
-- A forms designer with formats, totals and tab order
-- Optimize replaces Compress and makes files smaller, never bigger
-- More thorough redaction, accessibility tags and a new app icon
+Cowdrey.PDF 2.2, still entirely on your iPhone or iPad:
+- Duplicate a PDF, with its changes and filled-in form fields
+- Export to Word (.docx): the text of every page, with its headings
+- Rename a document by tapping its name
+- Closing a document with unsaved changes asks Save, Don't Save or Cancel, and Don't Save discards them
+- A PDF opened again is listed once in Recent, not twice
+- Asks you to agree to the Terms of Use when it first opens, and again when they change
 ```
 
-## App Review notes (1803/4000)
+## App Review notes (2122/4000)
 
 ```
 No sign-in is needed. The app has no accounts, no in-app purchases and no server: all PDF processing happens on the device.
 
 How to try it:
-1. Launch the app and tap "Try a sample PDF" on the start screen (with a PDF open, it is also under Help > Open the sample PDF: the ? button on iPad, the ... More button on iPhone). This opens a two-page guide made on the device.
+1. Launch the app, tap "I agree" to the Terms of Use (asked once, on first launch), then tap "Try a sample PDF" on the start screen (with a PDF open, it is also under Help > Open the sample PDF: the ? button on iPad, the ... More button on iPhone). This opens a two-page guide made on the device.
 2. Use the ribbon tabs (Home, Edit, Comment, Pages, Forms, Protect, Export) to try the tools. For example, choose Edit > Edit PDF and tap a line of text to change it, or Comment > Highlight.
 3. Save or share the result with the share sheet.
 
 You can also open any PDF from the Files app.
 
-Network use: the app does not send documents anywhere. It goes online only for these optional steps, each started by the user: OCR language data for languages other than English, fetched the first time a user picks that language in Recognize text (OCR) (English OCR works offline); a font for Chinese, Japanese, Korean, Hindi or Thai, downloaded once after asking, the first time such text is saved; when signing with a certificate, a request to the timestamp server the user enters, which receives only a SHA-256 fingerprint of the signature; and, when the user asks to check a signature's revocation, requests to the OCSP or CRL servers named in the signer's certificate (an OCSP server receives only the certificate's serial number and its issuer's fingerprints, never the document; a CRL is a plain download).
+Network use: the app does not send documents anywhere. On its own, it only reads the current Terms of Use from GitHub (raw.githubusercontent.com, a plain request for TERMS.md, at most once a day), to ask the user to agree again when they change; nothing about the user or their documents is sent. Otherwise it goes online only for these optional steps, each started by the user: OCR language data for languages other than English, fetched the first time a user picks that language in Recognize text (OCR) (English OCR works offline); a font for Chinese, Japanese, Korean, Hindi or Thai, downloaded once after asking, the first time such text is saved; when signing with a certificate, a request to the timestamp server the user enters, which receives only a SHA-256 fingerprint of the signature; and, when the user asks to check a signature's revocation, requests to the OCSP or CRL servers named in the signer's certificate (an OCSP server receives only the certificate's serial number and its issuer's fingerprints, never the document; a CRL is a plain download).
 
 No accounts, login, user-generated content shared with others, paid content, in-app purchases, advertising, analytics or AI services. Bundled open-source libraries (pdf.js, pdf-lib, fontkit, Tesseract.js, Lucide) are used under their licenses (Apache 2.0, MIT). The app works the same in all regions; the interface is in English.
 ```
@@ -270,34 +267,32 @@ annotate,highlight,form,redact,merge,split,ocr,scan,signature,document,watermark
 
 No words from the name or subtitle (cowdrey, pdf, editor, edit, sign, fill, free), no spaces after commas, no plural repeats.
 
-## What's New in 2.1.0 (711/4000)
+## What's New in 2.2.0 (536/4000)
 
 ```
-Cowdrey.PDF 2.1, still entirely on your Mac:
-- Sign with a certificate (PAdES), with an optional timestamp, and check signatures: certificate chain, changes after signing, and revocation when you ask
-- Save as PDF/A or PDF/X, and edit document properties and metadata
-- Compare two PDFs side by side, with the changes marked
-- Extract tables to CSV or Excel, and run the same steps on many PDFs
-- Text in any language is saved in embedded fonts
-- Better OCR: cleaner scans, pages turned upright, up to three languages at once
-- A forms designer with formats, totals and tab order
-- Optimize replaces Compress and makes files smaller, never bigger
-- More thorough redaction, accessibility tags and a new app icon
+Cowdrey.PDF 2.2, still entirely on your Mac:
+- Save, Save As (Cmd-Shift-S) and Save a Copy work as in Word and Acrobat: after Save As, the document is the new file
+- Close and Quit ask Save, Don't Save or Cancel, and Don't Save discards the changes
+- The window title shows "Edited" until you save
+- Rename, Duplicate, and Export to Word (.docx) in the File menu
+- Open several PDFs at once, or drop them on the window
+- Cmd-N makes a new blank PDF
+- Asks you to agree to the Terms of Use when it first opens, and again when they change
 ```
 
-## App Review notes (2021/4000)
+## App Review notes (2342/4000)
 
 ```
 No sign-in is needed. The app has no accounts, no in-app purchases and no server: all PDF processing happens on the Mac.
 
 How to try it:
-1. Launch the app and click "Try a sample PDF" on the start screen (with a PDF open, it is also under Help > Open the sample PDF in the menu bar). This opens a two-page guide made on the Mac.
+1. Launch the app, click "I agree" to the Terms of Use (asked once, on first launch), then click "Try a sample PDF" on the start screen (with a PDF open, it is also under Help > Open the sample PDF in the menu bar). This opens a two-page guide made on the Mac.
 2. Use the ribbon tabs (Home, Edit, Comment, Pages, Forms, Protect, Export) to try the tools. For example, choose Edit > Edit PDF and click a line of text to change it, or select some words and choose Comment > Highlight.
 3. Choose File > Save PDF to save back to the file, or File > Save a copy to choose a new place.
 
 You can also open any PDF with File > Open or from Finder (Open With > Cowdrey.PDF).
 
-Sandbox: the app reads and writes only files the user chooses in Open and Save panels or opens from Finder, and keeps security-scoped bookmarks so recent documents can be reopened. Network use: the app does not send documents anywhere. It goes online only for these optional steps, each started by the user: OCR language data for languages other than English, fetched the first time a user picks that language in Recognize text (OCR) (English OCR works offline); a font for Chinese, Japanese, Korean, Hindi or Thai, downloaded once after asking, the first time such text is saved; when signing with a certificate, a request to the timestamp server the user enters, which receives only a SHA-256 fingerprint of the signature; and, when the user asks to check a signature's revocation, requests to the OCSP or CRL servers named in the signer's certificate (an OCSP server receives only the certificate's serial number and its issuer's fingerprints, never the document; a CRL is a plain download).
+Sandbox: the app reads and writes only files the user chooses in Open and Save panels or opens from Finder, and keeps security-scoped bookmarks so recent documents can be reopened. Network use: the app does not send documents anywhere. On its own, it only reads the current Terms of Use from GitHub (raw.githubusercontent.com, a plain request for TERMS.md, at most once a day), to ask the user to agree again when they change; nothing about the user or their documents is sent. Otherwise it goes online only for these optional steps, each started by the user: OCR language data for languages other than English, fetched the first time a user picks that language in Recognize text (OCR) (English OCR works offline); a font for Chinese, Japanese, Korean, Hindi or Thai, downloaded once after asking, the first time such text is saved; when signing with a certificate, a request to the timestamp server the user enters, which receives only a SHA-256 fingerprint of the signature; and, when the user asks to check a signature's revocation, requests to the OCSP or CRL servers named in the signer's certificate (an OCSP server receives only the certificate's serial number and its issuer's fingerprints, never the document; a CRL is a plain download).
 
 No accounts, login, user-generated content shared with others, paid content, in-app purchases, advertising, analytics or AI services. Bundled open-source libraries (pdf.js, pdf-lib, fontkit, Tesseract.js, Lucide) are used under their licenses (Apache 2.0, MIT). The interface is in English.
 ```
