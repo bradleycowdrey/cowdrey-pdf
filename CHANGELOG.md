@@ -2,6 +2,21 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Every platform shares one version number.
 
+## Unreleased — files work as in Acrobat Pro and Word, and a Windows app
+
+Opening, saving, closing, renaming and exporting now behave the way Acrobat Pro and Word do, on the web, on the Mac and in the new Windows app.
+
+- **Save As…** (Ctrl+Shift+S, Cmd+Shift+S on the Mac, F12 on Windows) asks for a name and place, starting in the folder of the document's file, and the document then *is* the new file: the title, Recent and the next Save follow it. **Save a copy…** still writes a separate file and leaves the document, its file and its edited state alone.
+- **Save** writes back to the file the PDF was opened from, in the browser too (Chrome and Edge, including files dropped on the window and files reopened from Recent). A file that can no longer be written (permission refused, read-only, moved) is saved with Save As instead of failing, and a file another app changed since it was opened is not replaced without asking.
+- **Close and Quit** ask Word's question, "Do you want to save the changes you made to …?", with Save, Don't Save and Cancel, for every document with unsaved changes (before, the Mac app asked only for documents linked to a file). **Don't Save now discards the changes**, in Recent too, as Word and Acrobat do. Closing the browser tab with unsaved changes asks first.
+- **The window title shows unsaved changes:** "Report — Edited" on the Mac, "*Report" elsewhere, and the desktop app's window (Dock, taskbar, window switcher) gets the same title.
+- **Rename…** (File menu, or click the name in the title bar) renames the document's file where it is, on the Mac and Windows, and in Chrome where the browser allows it; names Windows and the Mac refuse are refused. Where the file can't be renamed, the next Save asks where to keep it under the new name.
+- **Duplicate** (File menu) opens an exact copy, with its changes and filled-in form fields, as a new document with no file of its own.
+- **Export to Word (.docx)** (File menu, Export tab): the text of every page in paragraphs, headings in bold, a page break after each page.
+- **Open… picks several PDFs at once**, and dropping several PDFs opens each as its own document (Shift-drop still adds them to the open PDF). Opening a file that is already open, or already in Recent, no longer adds a second copy to Recent; if it had changes never saved to the file, you choose between those changes and the file as it is now.
+- **New blank PDF** has Ctrl+N (Cmd+N).
+- **Windows app (new):** Cowdrey.PDF for Windows 10 and 11, built by `.github/workflows/windows-app.yml` as an installer (.exe) and an .msi. PDFs open from Explorer (double-click, Open with); a PDF opened while the app is running goes to the open window. It keeps the app's own menus and ribbon, uses Ctrl shortcuts and Windows paths, saves back to the file, and shares through Windows' share window. Not yet code-signed, so Windows SmartScreen asks before the first run; no in-place updates yet (a new version is a new installer).
+
 ## 2.1.0 — on the App Store for iPhone and iPad
 
 The version number moves to 2.1 to line up with the other Cowdrey apps. On iPhone and iPad, Cowdrey.PDF is now on the App Store: https://apps.apple.com/app/id6834950576 (TestFlight stays open for early versions). Everything else is as in 1.1.0 below.

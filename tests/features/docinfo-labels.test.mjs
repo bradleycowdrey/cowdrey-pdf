@@ -8,7 +8,7 @@ export default async (h) => {
   const xmpOf = (d) => { const s = d.catalog.lookup(N('Metadata')); return s ? Buffer.from(s instanceof L.PDFRawStream ? L.decodePDFRawStream(s).decode() : s.getContents()).toString('utf8') : ''; };
   // a real save (Save a copy): the producer and date typed in are let go after it
   const reopenAny = async (p, b) => { await p.evaluate(async (a) => { await window.__cowdreyPdf.openBytes(new Uint8Array(a), 'Saved.pdf'); }, Array.from(b)); await p.waitForFunction(() => document.querySelector('.page canvas.pdf'), null, { timeout: 15000 }); await p.waitForTimeout(400); };
-  const saveCopy = async (p) => { const [d] = await Promise.all([p.waitForEvent('download'), run(p, 'saveCopy')]); const fs = require('node:fs'); const f = await d.path(); await p.waitForTimeout(150); return fs.readFileSync(f); };
+  const saveCopy = async (p) => { await p.evaluate(() => { window.showSaveFilePicker = undefined; }); const [d] = await Promise.all([p.waitForEvent('download'), run(p, 'saveCopy')]); const fs = require('node:fs'); const f = await d.path(); await p.waitForTimeout(150); return fs.readFileSync(f); };
 
   await test('Document properties: a producer and modification date typed in are used by the next save; later saves stamp the app and the time', async () => {
     const p = await open(); await openPdf(p);

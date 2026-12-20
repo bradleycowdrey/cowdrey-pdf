@@ -532,7 +532,7 @@ async function crdExportRun({ format = 'png', dpi = 150, range } = {}) {
 }
 
 /* ---- commands, menus, ribbon, the empty screen ---- */
-cmd('crdNewBlank', { label: 'New blank PDF…', icon: 'file-plus', run: crdNewBlank });
+cmd('crdNewBlank', { label: 'New blank PDF…', icon: 'file-plus', key: 'Mod-n', run: crdNewBlank });
 cmd('crdNewPictures', { label: 'New PDF from pictures…', icon: 'images', run: crdPickPictures });
 cmd('crdNewClip', { label: 'New PDF from clipboard…', icon: 'clipboard-paste', run: crdFromClipboard });
 cmd('crdBlank', { label: 'Blank PDF…', icon: 'file-plus', run: crdNewBlank });

@@ -375,7 +375,7 @@ function batchCsv(results) {
 /* ----- choosing files and where they go ----- */
 const BATCH_CAN_FOLDER_WEB = typeof window.showDirectoryPicker === 'function';
 const batchInputFromFile = (f, rel) => ({ name: f.name, rel: rel || f.name, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer()) });
-const batchInputFromPath = (path, viaFolder, rel) => ({ name: path.split('/').pop(), path, rel: rel || undefined, viaFolder: !!viaFolder, read: async () => b64ToBytes((await MAC_APP.core.invoke('read_text_file', { path })).content) });
+const batchInputFromPath = (path, viaFolder, rel) => ({ name: fileBase(path), path, rel: rel || undefined, viaFolder: !!viaFolder, read: async () => b64ToBytes((await MAC_APP.core.invoke('read_text_file', { path })).content) });
 async function batchPickFiles() {
   if (MAC_APP) {
     const picked = await MAC_APP.dialog.open({ multiple: true, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
@@ -420,7 +420,7 @@ async function batchPickOutFolder() {
     if (!path) return null;
     const at = (name) => path.replace(/\/$/, '') + '/' + name;
     const exists = async (name) => { try { return (await MAC_APP.core.invoke('file_modified', { path: at(name) })) > 0; } catch { return false; } };
-    return { kind: 'folder', label: path.split('/').pop(), exists, write: (name, data) => MAC_APP.core.invoke('write_binary_file', { path: at(name), base64: bytesToB64(data) }) };
+    return { kind: 'folder', label: fileBase(path), exists, write: (name, data) => MAC_APP.core.invoke('write_binary_file', { path: at(name), base64: bytesToB64(data) }) };
   }
   if (!BATCH_CAN_FOLDER_WEB) return null;
   let dh; try { dh = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch { return null; }

@@ -40,6 +40,10 @@ tauri-plugin-sharekit = { path = "plugins/sharekit" }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 
+# Windows: one running copy; a PDF opened from Explorer goes to it (src/lib.rs).
+[target.'cfg(windows)'.dependencies]
+tauri-plugin-single-instance = "2"
+
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-process = { version = "2", optional = true }

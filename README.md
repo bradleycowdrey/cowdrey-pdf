@@ -13,6 +13,7 @@ Cowdrey.PDF is Cowdrey.MD's sibling for PDFs: read, mark up, sign, fill forms an
 | **Use it on the web** | [bradcowdrey.com/cowdrey-pdf/app](https://bradcowdrey.com/cowdrey-pdf/app) |
 | **Mac** | [Download Cowdrey.PDF.dmg](https://github.com/bradleycowdrey/cowdrey-pdf/releases/latest/download/Cowdrey.PDF.dmg) · signed and notarized by Apple · the Mac App Store version is coming |
 | **iPhone and iPad** | [Download on the App Store](https://apps.apple.com/app/id6834950576) · early versions on [TestFlight](https://testflight.apple.com/join/tr4eD534) |
+| **Windows** | New: [Download the installer](https://github.com/bradleycowdrey/cowdrey-pdf/releases/latest/download/Cowdrey.PDF-Setup.exe) for Windows 10 and 11 (64-bit), once a release carries it · built by [windows-app.yml](.github/workflows/windows-app.yml) · not yet code-signed, so SmartScreen asks before the first run |
 | **Android** | In testing · Google Play: a closed test is coming soon · each build's APK is attached to its [workflow run](https://github.com/bradleycowdrey/cowdrey-pdf/actions/workflows/android-app.yml) · see [docs/android.md](docs/android.md) |
 | **Product page** | [bradcowdrey.com/cowdrey-pdf](https://bradcowdrey.com/cowdrey-pdf) |
 
@@ -35,6 +36,7 @@ Cowdrey.PDF is Cowdrey.MD's sibling for PDFs: read, mark up, sign, fill forms an
 - **Archive, print and metadata:** Save as PDF/A (1b, 2b, 2u, 3b or 3u, with screen or print colours) and Save as PDF/X (X-1a, X-3, X-4, for coated paper, FOGRA39), each with a built-in check (not a certified validator); what a kind can't keep is refused with the reason, never saved half-right. Document properties edits title, author, keywords, creator, producer, language, dates, custom properties, page numbers (i, ii, iii then 1, 2, 3), the XMP metadata as text, and how the PDF opens.
 - **Actions and Optimize:** run the same steps on many PDFs at once (Bates numbers across files, OCR, PDF/A, watermark, password, optimize and more); Optimize makes files smaller and never bigger.
 - **Export and share:** a page as an image, all the text, print, or share the PDF.
+- **Files, as in Acrobat Pro and Word:** Open several PDFs at once, Save back to the file, Save As (the document becomes the new file), Save a copy, Rename (the file is renamed where it is), Duplicate, Export to Word (.docx), and Close or Quit with Save, Don't Save (discards) or Cancel. The window title shows unsaved changes.
 - **Save:** Save PDF writes your changes into a PDF. With the pages unchanged, the original is kept (bookmarks, forms, links) and the mark-up is added; otherwise a new PDF is assembled. A signed PDF is saved so its signatures stay valid when only form values changed, and you are warned before a save would break them.
 - **Library:** every PDF you open is kept on this device, with its mark-up, under Documents.
 

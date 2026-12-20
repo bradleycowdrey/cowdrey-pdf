@@ -123,7 +123,7 @@ export default async (h) => {
     eq(n >= 1, true); eq(p.errors, []); await p.ctx.close();
   });
 
-  await test('Close (Ctrl+W): asks about unsaved changes, then goes back to the start; Recent keeps the document', async () => {
+  await test('Close (Ctrl+W): asks about unsaved changes, then goes back to the start; Recent lists the document', async () => {
     const p = await open(); await openPdf(p);
     await p.keyboard.press('Control+w'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !window.__cowdreyPdf.doc), 'an unchanged document closes at once');
@@ -136,7 +136,7 @@ export default async (h) => {
     await p.evaluate(() => window.__cowdreyPdf.run('closeDoc')); await h.answer(p, "Don't save"); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !window.__cowdreyPdf.doc), 'closed');
     ok(await p.evaluate(() => document.activeElement.matches('#drop [data-cmd="open"]')), 'focus on Open');
-    await p.click('[data-side="docs"]').catch(() => {}); await p.waitForSelector('.doc-item'); eq(await p.$$eval('.doc-item', (e) => e.length), 2, 'both opens kept in Recent');
+    await p.click('[data-side="docs"]').catch(() => {}); await p.waitForSelector('.doc-item'); eq(await p.$$eval('.doc-item', (e) => e.length), 1, 'the same file opened twice is listed once, as in Acrobat and Word');
     eq(p.errors, []); await p.ctx.close();
   });
 

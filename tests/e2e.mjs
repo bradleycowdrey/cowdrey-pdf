@@ -7,7 +7,16 @@ const require = createRequire(import.meta.url);
 const { PDFDocument } = require('../desktop/node_modules/pdf-lib');
 const results = [];
 // ONLY="some words" node tests/e2e.mjs runs just the tests whose names contain those words.
-async function test(name, fn) { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; try { await fn(); results.push([true, name]); } catch (e) { results.push([false, name, e.message.split('\n')[0]]); } }
+// PROGRESS=1 prints each test's name as it starts. A test that runs longer than TEST_TIMEOUT seconds (default 600) fails
+// as timed out instead of holding up the whole run.
+async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+  if (process.env.PROGRESS) console.error(`… ${name}`);
+  let timer; const limit = (+process.env.TEST_TIMEOUT || 600) * 1000;
+  try { await Promise.race([fn(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(`timed out after ${limit / 1000} s`)), limit); })]); results.push([true, name]); }
+  catch (e) { results.push([false, name, e.message.split('\n')[0]]); }
+  finally { clearTimeout(timer); }
+}
 const eq = (a, b, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
 const ok = (v, m) => { if (!v) throw new Error(m || 'not ok'); };
 const saved = async (p) => PDFDocument.load(Buffer.from(await p.evaluate(async () => Array.from(await window.__cowdreyPdf.buildPdf()))));
@@ -298,7 +307,7 @@ await test('dialogs wait their turn: a notice during a password question doesn\'
   await openPdf(p); eq(await p.textContent('#docTitle'), 'Quarterly report', 'later opens still work');
   eq(p.errors, []); await p.ctx.close();
 });
-await test('drop: if the first PDF doesn\'t open, the others are not added to the open document', async () => {
+await test('drop: a PDF that doesn\'t open is skipped; the others open, each as its own document', async () => {
   const p = await open(); await openPdf(p);
   await p.evaluate(async (b) => {
     const bin = atob(b); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -306,7 +315,7 @@ await test('drop: if the first PDF doesn\'t open, the others are not added to th
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   }, fixture('sample.pdf'));
   await p.waitForTimeout(1500);
-  eq(await p.evaluate(() => [window.__cowdreyPdf.doc.name, window.__cowdreyPdf.doc.pages.length]), ['Quarterly report', 3]);
+  eq(await p.evaluate(() => [window.__cowdreyPdf.doc.name, window.__cowdreyPdf.doc.pages.length]), ['Other', 3]);
   await p.ctx.close();
 });
 await test('phone apps: Print uses the system print dialog; Android "Open with" gets the real file name', async () => {

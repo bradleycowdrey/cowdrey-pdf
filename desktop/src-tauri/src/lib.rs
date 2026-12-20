@@ -201,6 +201,36 @@ fn remove_file(path: String) -> Result<(), String> {
     }
 }
 
+/// Rename… (File > Rename, or the name in the title bar): renames the document's file where it is. A file already
+/// there with that name is never replaced; the page says so instead.
+#[tauri::command]
+fn rename_file(app: AppHandle, from: String, to: String) -> Result<(), String> {
+    reach(&app, &from);
+    let (a, b) = (Path::new(&from), Path::new(&to));
+    if a.parent() != b.parent() {
+        return Err("a file can only be renamed in its own folder".into());
+    }
+    // Only the letters' case changing (report.pdf -> Report.pdf) is the same file on the Mac and Windows: allowed.
+    let same = from.to_lowercase() == to.to_lowercase();
+    if b.exists() && !same {
+        return Err(format!("{} is already in that folder", b.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
+    }
+    std::fs::rename(a, b).map_err(|e| e.to_string())?;
+    granted(&app, &to);
+    Ok(())
+}
+
+/// Windows (and Linux) open a PDF by starting the app with its path: Explorer's double-click, Open with, or a PDF
+/// dropped on the app's icon. The paths that name a PDF that exists.
+#[cfg(all(desktop, not(target_os = "macos")))]
+fn pdf_args(args: &[String]) -> Vec<String> {
+    args.iter()
+        .skip(1)
+        .filter(|a| !a.starts_with('-') && Path::new(a).is_file() && a.to_lowercase().ends_with(".pdf"))
+        .cloned()
+        .collect()
+}
+
 /// Opens the system print dialog for the page (its PDF button saves a PDF).
 #[cfg(desktop)]
 #[tauri::command]
@@ -416,7 +446,22 @@ fn window_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
 /// on the web, so the menu bar, in-place updates and file paths are Mac-only.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Windows: one Cowdrey.PDF at a time, as Word and Acrobat run. A PDF opened from Explorer while it runs goes to
+    // the open window (as Finder's Open does on the Mac) instead of starting a second copy of the app.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+        let paths = pdf_args(&args);
+        if !paths.is_empty() {
+            app.state::<PendingFiles>().0.lock().unwrap().extend(paths);
+            let _ = app.emit("open-files", ());
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    }));
+    let builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init());
     // In-place updates for the Developer ID build only (cargo feature "updater", on by default).
@@ -432,7 +477,7 @@ pub fn run() {
     };
     #[cfg(desktop)]
     let builder = builder
-        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, list_folder, write_in_folder, remove_file, print_page, write_share_file, quit_app, allow_exit, set_menu, set_menu_enabled, hold_quit, tsa::tsa_post, tsa::pki_fetch])
+        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, rename_file, list_folder, write_in_folder, remove_file, print_page, write_share_file, quit_app, allow_exit, set_menu, set_menu_enabled, hold_quit, tsa::tsa_post, tsa::pki_fetch])
         .on_menu_event(|app, event| {
             if event.id().0 == "app:quit" || event.id().0 == "app:closeWindow" {
                 flush_then_quit(app);
@@ -450,7 +495,7 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder
         .plugin(tauri_plugin_sharekit::init())
-        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, write_share_file, quit_app, allow_exit, hold_quit, tsa::tsa_post, tsa::pki_fetch]);
+        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, file_modified, write_text_file, write_binary_file, rename_file, write_share_file, quit_app, allow_exit, hold_quit, tsa::tsa_post, tsa::pki_fetch]);
     // Automated checks in the iPhone Simulator (see .github/workflows/ios-qa.yml): with COWDREY_QA set, the page
     // opens that panel a few seconds after launch, so the check can photograph it. Nothing happens otherwise.
     #[cfg(mobile)]
@@ -467,8 +512,13 @@ pub fn run() {
         }
         Ok(())
     });
+    // The PDFs Windows started the app with: the page picks them up when it asks for opened files.
+    #[cfg(all(desktop, not(target_os = "macos")))]
+    let first: Vec<String> = pdf_args(&std::env::args().collect::<Vec<_>>());
+    #[cfg(not(all(desktop, not(target_os = "macos"))))]
+    let first: Vec<String> = Vec::new();
     builder
-        .manage(PendingFiles(Mutex::new(Vec::new())))
+        .manage(PendingFiles(Mutex::new(first)))
         .manage(Quitting(AtomicBool::new(false)))
         .manage(QuitHeld(AtomicBool::new(false)))
         .on_window_event(|window, event| {

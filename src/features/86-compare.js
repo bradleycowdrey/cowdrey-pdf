@@ -929,7 +929,7 @@ async function cmpPick(thenDialog = true) {
     try {
       const f = await MAC_APP.core.invoke('read_text_file', { path });
       cmpPicked = { bytes: b64ToBytes(f.content), name: f.name, date: (await fileTime(path)) ? new Date(await fileTime(path)) : null };
-    } catch (e) { console.error(e); toast(`Could not open ${path.split('/').pop()}.`); return null; }
+    } catch (e) { console.error(e); toast(`Could not open ${fileBase(path)}.`); return null; }
     if (thenDialog) cmpDialog(cmpPicked);
     return cmpPicked;
   }

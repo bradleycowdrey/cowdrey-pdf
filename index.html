@@ -1206,7 +1206,12 @@ const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAg
 const NATIVE = window.__TAURI__ || null;
 const MOBILE_APP = !!NATIVE && (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
 const ANDROID_APP = MOBILE_APP && /Android/.test(navigator.userAgent);
-const MAC_APP = NATIVE && !MOBILE_APP ? NATIVE : null;
+const MAC_APP = NATIVE && !MOBILE_APP ? NATIVE : null; // the desktop app: Mac, and Windows (WIN_APP)
+// The Windows app: the same desktop app, with Windows paths, the app's own menus (no system menu bar) and Ctrl keys.
+const WIN_APP = !!MAC_APP && /Windows/.test(navigator.userAgent);
+// The file's name from its path, on the Mac (/) and on Windows (\).
+const fileBase = (p) => String(p || '').split(/[\\/]/).pop();
+const folderOf = (p) => { const s = String(p || ''), k = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\')); return k < 0 ? '' : s.slice(0, k + 1); };
 // The Mac App Store build (its Rust side sets this flag before the page loads): the App Store updates it, so it has no
 // Check for updates and never offers a download.
 const APP_STORE_BUILD = !!MAC_APP && window.__COWDREY_APP_STORE__ === true;
@@ -1396,19 +1401,58 @@ const pageKey = (e) => `${e.src}:${e.i}`;
 
 // Returns true when the PDF is open, false when it could not be (or the person cancelled).
 async function openBytes(bytes, name, handle, mtime) {
+  // The same file again (as in Acrobat and Word): the open document stays as it is, and one in Recent is opened in
+  // its own place, so Recent lists each file once.
+  let id = uid();
+  const again = await sameFileAs(bytes, name, handle);
+  if (again === 'open') { toast(`${doc.name} is already open`); return true; }
+  if (again && again.dirty) {
+    const a = await dialog(`${again.name} has changes that were not saved`, '<p>You changed this PDF here and did not save those changes to the file. Open the file as it is now, or go on with your changes?</p>', [{ label: 'Cancel' }, { label: 'Open the file', value: 'file' }, { label: 'Keep my changes', value: 'keep', primary: true }]);
+    if (!a) return false;
+    if (a === 'keep') {
+      if (!(await openStored(again.id))) return false;
+      if (handle && typeof handle === 'object') doc.handle = handle;
+      if (typeof handle === 'string') { doc.path = handle; doc.mtime = mtime || 0; }
+      setSaved(false); persist();
+      return true;
+    }
+  }
+  if (again) id = again.id;
   let pd;
   try { pd = await loadProtected(bytes, name); }
   catch (e) { console.error(e); toast(`Could not open ${name}: it may not be a PDF.`); return false; }
   if (!pd) return false;
-  const d = { id: uid(), name: name.replace(/\.pdf$/i, ''), sources: [bytes], pages: [], marks: {}, updated: Date.now(), handle: typeof handle === 'object' ? handle : null, path: typeof handle === 'string' ? handle : null, mtime: mtime || 0 };
+  const d = { id, name: name.replace(/\.pdf$/i, ''), sources: [bytes], pages: [], marks: {}, updated: Date.now(), handle: typeof handle === 'object' ? handle : null, path: typeof handle === 'string' ? handle : null, mtime: mtime || 0 };
   for (let i = 0; i < pd.numPages; i++) d.pages.push({ src: 0, i, rot: 0 });
+  if (d.handle && !d.mtime) try { d.mtime = (await d.handle.getFile()).lastModified; } catch {}
+  if (doc && doc.id === id) doc = null; // reopened from the file: what was shown is replaced, not kept first
   if (!(await showDoc(d, [pd]))) return false;
   await persistNow(); // at once, so opening several files in a row keeps every one in Documents
   return true;
 }
+const sameBytes = (a, b) => {
+  a = a instanceof Uint8Array ? a : new Uint8Array(a); b = b instanceof Uint8Array ? b : new Uint8Array(b);
+  if (a.byteLength !== b.byteLength) return false;
+  for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false;
+  return true;
+};
+// Is this the file of the open document ('open'), or of one in Recent (its record), or neither (null)? A file is
+// known by its path in the apps, by its handle in a browser that gives one, and otherwise by its name and bytes.
+async function sameFileAs(bytes, name, handle) {
+  const path = typeof handle === 'string' ? handle : null, h = handle && typeof handle === 'object' ? handle : null;
+  const plain = name.replace(/\.pdf$/i, '');
+  const same = async (r) => {
+    if (path) return r.path === path;
+    if (h && r.handle && typeof h.isSameEntry === 'function') { try { return await h.isSameEntry(r.handle); } catch { return false; } }
+    return !r.path && r.name === plain && r.sources && r.sources.length === 1 && sameBytes(r.sources[0], bytes);
+  };
+  if (doc && await same(doc)) return doc.dirty ? 'open' : { id: doc.id, name: doc.name, dirty: false };
+  for (const r of await listDocs()) if ((!doc || r.id !== doc.id) && await same(r)) return { id: r.id, name: r.name, dirty: !!r.dirty };
+  return null;
+}
 // Shows a document. Every source is loaded before anything on screen changes, so a cancelled password leaves the
 // document you had open as it was. Returns false if it was not shown.
-async function showDoc(d, loaded) {
+async function showDoc(d, loaded, prep) {
   const pds = [];
   for (let k = 0; k < d.sources.length; k++) {
     let pd = loaded && loaded[k];
@@ -1430,6 +1474,7 @@ async function showDoc(d, loaded) {
   if (isPhone() && S.zoom !== 'fit') S.zoom = 'fit'; // phones open every document at its width
   doc = d; selMark = null; undoStack.length = redoStack.length = 0;
   pds.forEach((pd, k) => pdfDocs.set(k, pd));
+  if (prep) { try { prep(); } catch (e) { console.warn(e); } } // before any page is drawn (Duplicate's form values)
   syncHiddenComments(); // before any page is drawn
   $('#drop').hidden = true;
   setTitle(); setSaved(true, true);
@@ -1446,8 +1491,16 @@ function setTitle() {
   const name = doc ? doc.name : 'Cowdrey.PDF', t = $('#docTitle'), cut = name.slice(-11).search(/[ _-][^ _-]{2,}$/);
   const k = name.length <= 14 ? 0 : cut >= 0 ? 11 - cut : Math.min(8, Math.floor(name.length / 3)); // from the last word, when it is short
   t.innerHTML = `<span class="dt-a">${esc(name.slice(0, name.length - k))}</span>${k ? `<span class="dt-b">${esc(name.slice(-k))}</span>` : ''}`;
-  t.title = name; document.title = doc ? `${doc.name} · Cowdrey.PDF` : 'Cowdrey.PDF';
+  t.title = name; windowTitle();
   fitTitle();
+}
+// The window's title names the document, and says when it has changes not saved to its file: "Report — Edited" on
+// the Mac (as Preview and Word for Mac do), "*Report" elsewhere (as Acrobat and Word on Windows do). In the desktop
+// app the window itself gets the same title, so the Dock, Mission Control and the taskbar show it.
+function windowTitle() {
+  const t = !doc ? 'Cowdrey.PDF' : (doc.dirty ? (isMac ? `${doc.name} — Edited` : `*${doc.name}`) : doc.name) + ' · Cowdrey.PDF';
+  if (document.title !== t) document.title = t;
+  if (MAC_APP && MAC_APP.window && MAC_APP.window.getCurrentWindow) { try { MAC_APP.window.getCurrentWindow().setTitle(t).catch(() => {}); } catch {} }
 }
 // A name too long for the title bar loses letters from its middle: the ellipsis is put in here, right after the last
 // letter that fits, so the kept end follows it with no gap (the browser's own ellipsis stops at a whole letter and
@@ -1468,6 +1521,8 @@ document.fonts && document.fonts.ready.then(() => fitTitle());
 // Documents with changes says they are kept there.
 function setSaved(saved, opened) {
   if (doc) doc.dirty = !saved;
+  if (doc && saved) doc.savedState = snapshot(); // what Don't save goes back to
+  windowTitle();
   const kept = opened && doc && Object.values(doc.marks).some((l) => l && l.length);
   $('#saveState').innerHTML = !doc || (opened && !kept) ? '' : opened ? 'Changes kept in Recent' : saved ? `${ic('check')} Saved` : (doc.path || doc.saUri ? 'Edited · Save to update the file' : 'Edited · Save PDF to keep a copy');
   icons();
@@ -4513,7 +4568,7 @@ async function saveFile(data, name, type) {
     const target = await MAC_APP.dialog.save({ defaultPath: safeName(name), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
     if (!target) return false;
     await MAC_APP.core.invoke('write_binary_file', { path: target, base64: bytesToB64(toBytes(data)) });
-    toast(`Saved ${target.split('/').pop()}`);
+    toast(`Saved ${fileBase(target)}`);
     return target;
   }
   if (ANDROID_APP) {
@@ -4528,35 +4583,50 @@ async function saveFile(data, name, type) {
 }
 const fileTime = async (path) => { try { return await MAC_APP.core.invoke('file_modified', { path }); } catch { return 0; } };
 // Saves over the file the document came from (Mac), after checking nobody else changed it since.
-async function nativeSave(bytes, copy) {
-  const name = doc.name + (copy ? ' (copy)' : '') + '.pdf';
+// How a save goes, as in Acrobat and Word: Save writes over the document's own file (asking where only when it has
+// none yet); Save As asks for a name and place, and the document then IS that file (the title, Recent and the next
+// Save follow it); Save a Copy writes a file and leaves the document, its file and its edited state as they were.
+const saveMode = (m) => (m === true || m === 'copy' ? 'copy' : m === 'as' ? 'as' : 'save');
+// The document now belongs to the file it was saved as.
+function becameFile(name, link) {
+  Object.assign(doc, link);
+  if (name) doc.name = String(name).replace(/\.pdf$/i, '');
+  setTitle(); persist();
+}
+// Saves in the apps: over the document's file on the Mac, Windows and Android after checking nobody else changed it
+// since; Android's save dialog; the share sheet on the iPhone and iPad.
+async function nativeSave(bytes, mode) {
+  mode = saveMode(mode);
+  const copy = mode === 'copy', name = doc.name + (copy ? ' (copy)' : '') + '.pdf';
   if (MAC_APP) {
-    let target = !copy && doc.path;
+    let target = mode === 'save' && doc.path;
     if (target && doc.mtime) {
       const now = await fileTime(target);
       if (now && now !== doc.mtime) {
-        const a = await dialog('This file changed', `<p>${esc(target.split('/').pop())} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
+        const a = await dialog('This file changed', `<p>${esc(fileBase(target))} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
         if (!a) return false;
         if (a === 'new') target = null;
       }
     }
-    if (!target) target = await MAC_APP.dialog.save({ defaultPath: safeName(name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    // Save As starts in the folder of the document's file, with its name; a copy, beside it.
+    if (!target) target = await MAC_APP.dialog.save({ defaultPath: folderOf(doc.path) + safeName(name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
     if (!target) return false;
+    if (!/\.pdf$/i.test(target)) target += '.pdf';
     await MAC_APP.core.invoke('write_binary_file', { path: target, base64: bytesToB64(bytes) });
-    if (!copy) { doc.path = target; doc.name = target.split('/').pop().replace(/\.pdf$/i, ''); doc.mtime = await fileTime(target); setTitle(); persist(); }
-    toast(`Saved ${target.split('/').pop()}`);
+    if (!copy) becameFile(fileBase(target), { path: target, mtime: await fileTime(target), handle: null });
+    toast(`Saved ${fileBase(target)}`);
     return true;
   }
   // Android: the save dialog, then saving again goes to the same file (until it can't be written any more).
   if (ANDROID_APP) {
     let r = null;
-    if (!copy && doc.saUri) {
+    if (mode === 'save' && doc.saUri) {
       try { r = await androidCall('writeTo', { uri: doc.saUri, path: await writeOutgoing(bytes, name) }); }
       catch (e) { console.warn(e); r = null; doc.saUri = null; }
     }
     if (!r) r = await androidSaveAs(bytes, name, 'application/pdf');
     if (!r || !r.saved) return false;
-    if (!copy) { doc.saUri = r.uri; if (r.name) { doc.name = r.name.replace(/\.pdf$/i, ''); setTitle(); } persist(); }
+    if (!copy) becameFile(r.name || null, { saUri: r.uri });
     toast(`Saved ${r.name || safeName(name)}`);
     return true;
   }
@@ -4564,35 +4634,76 @@ async function nativeSave(bytes, copy) {
   await shareFile(bytes, name, 'application/pdf');
   return true;
 }
-async function savePdf(copy) {
+// The browser's save dialog (Chrome, Edge): { handle } once chosen, null when cancelled, false where there is none.
+async function webPickSave(name) {
+  if (!window.showSaveFilePicker) return false;
+  try {
+    const o = { suggestedName: safeName(name), types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] };
+    if (doc.handle) o.startIn = doc.handle; // beside the document's own file
+    try { return { handle: await window.showSaveFilePicker(o) }; }
+    catch (e) { if (e && e.name === 'AbortError') return null; if (!o.startIn) throw e; delete o.startIn; return { handle: await window.showSaveFilePicker(o) }; }
+  } catch (e) { if (e && e.name === 'AbortError') return null; console.warn(e); return false; }
+}
+async function webWrite(h, bytes) { const w = await h.createWritable(); await w.write(bytes); await w.close(); }
+// Saving over the file a browser handed over: it may ask for permission first; refused, or the file can't be
+// written (read-only, moved, gone), Save goes on as Save As does, as Word does with a read-only file.
+async function webSaveOver(bytes) {
+  const h = doc.handle;
+  try {
+    if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && h.requestPermission && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return 'denied';
+    if (doc.mtime) {
+      const now = await h.getFile().then((f) => f.lastModified, () => 0);
+      if (now && now !== doc.mtime) {
+        const a = await dialog('This file changed', `<p>${esc(h.name)} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
+        if (!a) return 'cancel';
+        if (a === 'new') return 'denied';
+      }
+    }
+    await webWrite(h, bytes);
+    doc.mtime = await h.getFile().then((f) => f.lastModified, () => 0);
+    return 'ok';
+  } catch (e) { console.warn(e); return 'denied'; }
+}
+async function savePdf(mode) {
   if (!doc) return false;
+  mode = saveMode(mode);
   try {
     let given = null;
-    for (const h of FEATURE.beforeSave) { const r = await h({ copy }); if (r === false) return false; if (r && r.copy) copy = true; if (r && r.bytes) given = r.bytes; }
+    for (const h of FEATURE.beforeSave) { const r = await h({ copy: mode === 'copy', as: mode === 'as' }); if (r === false) return false; if (r && r.copy) mode = 'copy'; if (r && r.bytes) given = r.bytes; }
+    const copy = mode === 'copy';
     const bytes = given || await buildPdf();
     if (!bytes) return false;
     if (NATIVE) {
-      if (!(await nativeSave(bytes, copy))) return false;
+      if (!(await nativeSave(bytes, mode))) return false;
       if (!copy) setSaved(true); // a copy leaves the document's own file as it was
       window.__lastSaved = bytes; return true;
     }
-    if (doc.handle && !copy && doc.handle.createWritable) {
-      const w = await doc.handle.createWritable(); await w.write(bytes); await w.close();
-      toast(`Saved ${doc.name}.pdf`);
-    } else if (!copy && window.showSaveFilePicker) {
-      try {
-        const h = await window.showSaveFilePicker({ suggestedName: doc.name + '.pdf', types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] });
-        const w = await h.createWritable(); await w.write(bytes); await w.close(); doc.handle = h; toast(`Saved ${h.name}`);
-      } catch (e) { if (e && e.name === 'AbortError') return false; download(bytes, doc.name + '.pdf'); }
-    } else download(bytes, doc.name + (copy ? ' (copy)' : '') + '.pdf');
+    let done = false;
+    if (mode === 'save' && doc.handle && doc.handle.createWritable) {
+      const r = await webSaveOver(bytes);
+      if (r === 'cancel') return false;
+      if (r === 'ok') { toast(`Saved ${doc.handle.name}`); done = true; }
+      else mode = 'as';
+    }
+    if (!done) {
+      const name = doc.name + (copy ? ' (copy)' : '') + '.pdf';
+      const pick = await webPickSave(name);
+      if (pick === null) return false;
+      if (pick) {
+        await webWrite(pick.handle, bytes);
+        if (!copy) becameFile(pick.handle.name, { handle: pick.handle, mtime: await pick.handle.getFile().then((f) => f.lastModified, () => 0) });
+        toast(`Saved ${pick.handle.name}`);
+      } else download(bytes, name);
+    }
     if (!copy) setSaved(true);
     window.__lastSaved = bytes; return true;
   } catch (e) { if (!e || e.name !== 'FontsError') console.error(e); toast(`Could not save: ${e.message || e}`); return false; }
 }
 // The web: a browser that can share files (Safari, Chrome on a phone, Edge) shares the saved PDF; Share… is hidden
 // where it cannot.
+// The Windows app shares the same way: WebView2 hands the file to Windows' own share window.
 function webCanSharePdf() {
-  if (NATIVE || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+  if ((NATIVE && !WIN_APP) || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
   try { return !!navigator.canShare({ files: [new File([new Uint8Array(0)], 'Document.pdf', { type: 'application/pdf' })] }); } catch { return false; }
 }
 async function sharePdf() {
@@ -4600,7 +4711,7 @@ async function sharePdf() {
   let bytes;
   try { bytes = await buildPdf(); } catch (e) { console.error(e); toast(`Could not share: ${e.message || e}`); return; }
   if (!bytes) return;
-  if (NATIVE) {
+  if (NATIVE && !WIN_APP) {
     try { await shareFile(bytes, doc.name + '.pdf', 'application/pdf'); } catch (e) { console.error(e); toast(`Could not share: ${e.message || e}`); }
     return;
   }
@@ -5059,8 +5170,14 @@ async function persistNow() {
   if (!doc) return;
   doc.updated = Date.now();
   // Passwords are never written to this device: a protected PDF asks for its password again when reopened.
-  const rec = { id: doc.id, name: doc.name, path: doc.path || null, saUri: doc.saUri || null, mtime: doc.mtime || 0, sources: doc.sources, pages: doc.pages, marks: doc.marks, updated: doc.updated };
-  try { await dbDo('readwrite', (s) => s.put(rec)); } catch (e) { console.warn('could not keep the PDF on this device', e); }
+  // With it: whether it has changes not saved to its file, how it was when last saved (Don't save goes back to that),
+  // and, in a browser that gives one, the file's handle, so Save from Recent still writes to the file.
+  const rec = { id: doc.id, name: doc.name, path: doc.path || null, saUri: doc.saUri || null, mtime: doc.mtime || 0, sources: doc.sources, pages: doc.pages, marks: doc.marks, updated: doc.updated, dirty: !!doc.dirty, saved: doc.savedState || null, handle: doc.handle || null };
+  try { await dbDo('readwrite', (s) => s.put(rec)); }
+  catch (e) {
+    if (rec.handle) { rec.handle = null; try { await dbDo('readwrite', (s) => s.put(rec)); return void (S.side === 'docs' && renderDocs()); } catch {} }
+    console.warn('could not keep the PDF on this device', e);
+  }
   if (S.side === 'docs') renderDocs();
 }
 function persist() { clearTimeout(persistTimer); persistTimer = setTimeout(() => { persistTimer = null; persistNow(); }, 300); }
@@ -5091,8 +5208,9 @@ async function closeDocument() {
   closeLineEditor(true);
   if (app.dataset.organize === '1' && typeof pg60Organize === 'function') pg60Organize(false);
   if (doc.dirty) {
-    const a = await dialog(`Save changes to ${doc.name}?`, '<p>Your changes are kept in Recent either way.</p>', [{ label: 'Cancel' }, { label: "Don't save", value: 'no' }, { label: 'Save', value: 'save', primary: true }]);
+    const a = await askSaveChanges();
     if (!a || (a === 'save' && !(await savePdf(false)))) return false;
+    if (a === 'no') discardChanges();
   }
   clearTimeout(persistTimer); persistTimer = null;
   try { await persistNow(); } catch (e) { console.warn(e); }
@@ -5110,6 +5228,15 @@ async function closeDocument() {
   const o = $('#drop [data-cmd="open"]') || $('#drop button'); if (o) o.focus({ preventScroll: true });
   return true;
 }
+// Word's and Acrobat's question before a document with unsaved changes closes: Save, Don't Save or Cancel.
+function askSaveChanges() {
+  return dialog(`Do you want to save the changes you made to ${doc.name}?`, "<p>If you don't save, your changes will be lost.</p>", [{ label: 'Cancel' }, { label: "Don't save", value: 'no' }, { label: 'Save', value: 'save', primary: true }]);
+}
+// Don't save: the document goes back to how it was when it was opened or last saved, in Recent too.
+function discardChanges() {
+  if (!doc || !doc.savedState) return;
+  const o = JSON.parse(doc.savedState); doc.pages = o.pages; doc.marks = o.marks; doc.dirty = false;
+}
 async function openStored(id) {
   if (doc && doc.id === id) return true;
   const all = await listDocs(); const rec = all.find((d) => d.id === id); if (!rec) return false;
@@ -5117,7 +5244,11 @@ async function openStored(id) {
   // The file it came from is linked again only if it still exists; Save checks it hasn't changed since.
   let path = rec.path || null;
   if (path && MAC_APP && !(await fileTime(path))) path = null;
-  return showDoc({ id: rec.id, name: rec.name, sources, pages: rec.pages, marks: rec.marks || {}, updated: rec.updated, handle: null, path, mtime: path ? rec.mtime || 0 : 0, saUri: ANDROID_APP ? rec.saUri || null : null });
+  const handle = !NATIVE && rec.handle && typeof rec.handle.createWritable === 'function' ? rec.handle : null;
+  if (!(await showDoc({ id: rec.id, name: rec.name, sources, pages: rec.pages, marks: rec.marks || {}, updated: rec.updated, handle, path, mtime: path || handle ? rec.mtime || 0 : 0, saUri: ANDROID_APP ? rec.saUri || null : null }))) return false;
+  if (rec.saved) doc.savedState = rec.saved;
+  if (rec.dirty) setSaved(false);
+  return true;
 }
 
 /* ---------------- the sample PDF ----------------
@@ -5176,35 +5307,160 @@ async function openPath(path) {
   try {
     const f = await MAC_APP.core.invoke('read_text_file', { path });
     return await openBytes(b64ToBytes(f.content), f.name, f.path, await fileTime(f.path));
-  } catch (e) { console.error(e); toast(`Could not open ${path.split('/').pop()}.`); return false; }
+  } catch (e) { console.error(e); toast(`Could not open ${fileBase(path)}.`); return false; }
 }
+// Open… picks one PDF or several, as in Acrobat and Word: each opens as its own document (all kept in Recent), and
+// the last one stays on screen.
 async function openFiles() {
   if (MAC_APP) {
-    const picked = await MAC_APP.dialog.open({ multiple: false, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
-    const path = typeof picked === 'string' ? picked : picked && picked.path;
-    if (path) await serial(() => openPath(path));
+    const picked = await MAC_APP.dialog.open({ multiple: true, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    const paths = (Array.isArray(picked) ? picked : picked ? [picked] : []).map((x) => typeof x === 'string' ? x : x && x.path).filter(Boolean);
+    for (const path of paths) await serial(() => openPath(path));
     return;
   }
   if (window.showOpenFilePicker) {
     try {
-      const [h] = await window.showOpenFilePicker({ types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] });
-      const f = await h.getFile();
-      await serial(async () => openBytes(new Uint8Array(await f.arrayBuffer()), f.name, h));
+      const hs = await window.showOpenFilePicker({ multiple: true, types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] });
+      for (const h of hs) { const f = await h.getFile(); await serial(async () => openBytes(new Uint8Array(await f.arrayBuffer()), f.name, h)); }
       return;
     } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   $('#fileInput').click();
 }
-$('#fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) serial(async () => openBytes(new Uint8Array(await f.arrayBuffer()), f.name)); });
+$('#fileInput').addEventListener('change', (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) serial(async () => openBytes(new Uint8Array(await f.arrayBuffer()), f.name));
+});
 ['dragenter', 'dragover'].forEach((t) => window.addEventListener(t, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); app.dataset.dragging = 'on'; } }));
 ['dragleave', 'drop'].forEach((t) => window.addEventListener(t, () => { app.dataset.dragging = 'off'; }));
 window.addEventListener('drop', async (e) => {
-  const files = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  const isPdf = (f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+  const files = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter(isPdf);
   if (!files.length) return;
   e.preventDefault();
-  // Shift-drop adds to the open PDF; otherwise the first file opens and the rest are added to it.
-  serial(() => openOrAdd(files, !doc || !e.shiftKey));
+  // Shift-drop adds the PDFs to the open one, at the end.
+  if (doc && e.shiftKey) { serial(() => openOrAdd(files, false)); return; }
+  // Otherwise each PDF opens as its own document, as in Acrobat. Where the browser gives the file itself (Chrome,
+  // Edge), Save writes back to it; it must be asked for now, while the drop is going on.
+  const items = [...(e.dataTransfer.items || [])].filter((it) => it.kind === 'file' && isPdf(it.getAsFile() || { type: it.type, name: '' }));
+  const handles = items.map((it) => (typeof it.getAsFileSystemHandle === 'function' ? it.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null)));
+  for (let k = 0; k < files.length; k++) {
+    const f = files[k], hp = handles[k];
+    serial(async () => {
+      const h = hp ? await hp : null;
+      return openBytes(new Uint8Array(await f.arrayBuffer()), f.name, h && h.kind === 'file' && h.name === f.name ? h : undefined);
+    });
+  }
 });
+
+/* ---------------- file management: rename, duplicate, export to Word ---------------- */
+// Characters Windows and the Mac do not take in a file name.
+const BAD_NAME = /[\\/:*?"<>|\u0000-\u001f]/;
+// Rename…, as in Word (File > Rename, or the name in the title bar): the document's file is renamed where it is. A
+// browser that cannot rename the file it opened keeps the new name for the next Save, which asks where.
+async function renameDocument() {
+  if (!doc) return false;
+  closeLineEditor(true);
+  const linked = !!(doc.path || doc.handle || doc.saUri);
+  const v = await askText('Rename', linked ? 'The file is renamed where it is.' : 'The name the PDF is saved under.', doc.name, 'Rename');
+  if (v == null) return false;
+  const name = String(v).trim().replace(/\.pdf$/i, '').trim();
+  if (!name || name === doc.name) return false;
+  if (BAD_NAME.test(name) || /^\.+$/.test(name) || name.length > 240) { toast('A file name can’t have \\ / : * ? " < > | in it'); return false; }
+  let note = '';
+  if (MAC_APP && doc.path) {
+    const to = folderOf(doc.path) + name + '.pdf';
+    try { await MAC_APP.core.invoke('rename_file', { from: doc.path, to }); }
+    catch (e) { toast(`Could not rename ${doc.name}: ${e && e.message || e}`); return false; }
+    doc.path = to; doc.mtime = await fileTime(to);
+  } else if (doc.handle) {
+    let done = false;
+    if (typeof doc.handle.move === 'function') {
+      try {
+        if (doc.handle.requestPermission && (await doc.handle.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('not allowed');
+        await doc.handle.move(name + '.pdf'); done = true;
+        doc.mtime = await doc.handle.getFile().then((f) => f.lastModified, () => doc.mtime);
+      } catch (e) { console.warn(e); }
+    }
+    if (!done) { doc.handle = null; doc.mtime = 0; note = 'Save to choose where it goes'; }
+  } else if (doc.saUri) { doc.saUri = null; note = 'Save to choose where it goes'; }
+  const unlinked = !!note;
+  doc.name = name; setTitle(); persist();
+  if (unlinked) setSaved(false); // the file with this name is not written yet
+  if (S.side === 'docs') renderDocs();
+  toast(`Renamed to ${name}${note ? '. ' + note : ''}`);
+  return true;
+}
+// Duplicate, as on the Mac (File > Duplicate) and Word's New from existing: an exact copy, edits and filled-in form
+// fields included, opens as a new document with no file of its own; Save asks where to keep it.
+async function duplicateDocument() {
+  if (!doc) return false;
+  closeLineEditor(true);
+  const name = isMac ? `${doc.name} copy` : `${doc.name} - Copy`;
+  // the form fields as filled in (pdf.js keeps them in its annotation storage, not in the PDF's bytes)
+  const values = [...pdfDocs.entries()].map(([k, pd]) => { try { const m = pd.annotationStorage.serializable.map; return [k, m && m.size ? Object.fromEntries([...m].filter(([, v]) => v && typeof v === 'object' && !('annotationType' in v))) : null]; } catch { return [k, null]; } });
+  const d = { id: uid(), name, sources: doc.sources.map((b) => new Uint8Array(b)), pages: JSON.parse(JSON.stringify(doc.pages)), marks: JSON.parse(JSON.stringify(doc.marks)), updated: Date.now(), handle: null, path: null, mtime: 0 };
+  const fill = () => { for (const [k, v] of values) if (v && pdfDocs.get(k)) for (const [id, val] of Object.entries(v)) { try { pdfDocs.get(k).annotationStorage.setValue(id, val); } catch {} } };
+  if (!(await showDoc(d, null, fill))) return false;
+  doc.savedState = null; setSaved(false); // new and never saved
+  await persistNow();
+  toast(`Made ${name}`);
+  return true;
+}
+// Export to Word (.docx), as Acrobat's Export PDF does: the text of every page, in paragraphs, with its headings
+// (larger type) in bold, a page break after each page, on pages the size of the PDF's. Pictures and layout are not
+// carried over: it is the words, ready to edit.
+const docxXml = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function docxParas(items) {
+  const lines = []; let cur = null;
+  for (const it of items) {
+    if (!cur) cur = { text: '', y: it.transform ? it.transform[5] : 0, size: Math.round((it.transform ? Math.hypot(it.transform[2], it.transform[3]) : 0) || it.height || 12) };
+    cur.text += it.str || '';
+    if (it.hasEOL) { lines.push(cur); cur = null; }
+  }
+  if (cur) lines.push(cur);
+  const sizes = lines.filter((l) => l.text.trim()).map((l) => l.size).sort((x, y) => x - y), body = sizes[Math.floor(sizes.length / 2)] || 12;
+  const paras = []; let p = null, lastY = null;
+  for (const l of lines) {
+    const t = l.text.replace(/\s+/g, ' ').trim();
+    if (!t) { p = null; continue; }
+    const gap = lastY == null ? 0 : Math.abs(lastY - l.y), heading = l.size >= body * 1.25;
+    if (!p || heading || p.heading || gap > Math.max(l.size, p.size) * 1.75 || Math.abs(l.size - p.size) > 1) { p = { text: t, size: l.size, heading }; paras.push(p); }
+    else p.text += (/[-‐]$/.test(p.text) && /^[a-z]/.test(t) ? '' : ' ') + t;
+    lastY = l.y;
+  }
+  return paras;
+}
+function makeDocx(title, pages, size) {
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', enc = new TextEncoder();
+  const run = (p) => `<w:p><w:r><w:rPr>${p.heading ? '<w:b/>' : ''}<w:sz w:val="${Math.max(16, Math.min(96, Math.round(p.size * 2)))}"/></w:rPr><w:t xml:space="preserve">${docxXml(p.text)}</w:t></w:r></w:p>`;
+  const body = pages.map((ps, k) => ps.map(run).join('') + (k < pages.length - 1 ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : '')).join('') || '<w:p/>';
+  const [w, h] = size || [612, 792];
+  const files = [
+    ['[Content_Types].xml', `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`],
+    ['docProps/core.xml', `${X}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${docxXml(title)}</dc:title></cp:coreProperties>`],
+    ['word/document.xml', `${X}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="${Math.round(w * 20)}" w:h="${Math.round(h * 20)}"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`],
+  ];
+  return crdZip(files.map(([n, t]) => ({ name: n, data: enc.encode(t) })));
+}
+async function exportDocx() {
+  if (!doc) return false;
+  closeLineEditor(true);
+  try {
+    const pages = []; let size = null;
+    for (const e of doc.pages) {
+      const pg = await pageOf(e);
+      if (!size) { const v = pg.getViewport({ scale: 1, rotation: (pg.rotate + (e.rot || 0)) % 360 }); size = [v.width, v.height]; }
+      pages.push(docxParas((await pg.getTextContent()).items));
+    }
+    if (!pages.some((p) => p.length)) toast('This PDF has no text to export. Recognize text (OCR) first, then export.');
+    return await saveFile(makeDocx(doc.name, pages, size), doc.name + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  } catch (e) { console.error(e); toast(`Could not export to Word: ${e.message || e}`); return false; }
+}
+TEST_HOOKS.docxParas = docxParas;
+// The name in the title bar renames the document when clicked, as in Word.
+$('#docTitle').addEventListener('click', () => { if (doc && !$('#dialog').open) run('renameDoc'); });
 
 /* ---------------- dialogs ---------------- */
 // One dialog at a time: a dialog asked for while another is open (an update notice during a password question)
@@ -5286,7 +5542,11 @@ function run(id) {
 }
 cmd('open', { label: 'Open…', icon: 'folder-open', key: 'Mod-o', run: openFiles });
 cmd('save', { label: 'Save PDF', icon: 'download', key: 'Mod-s', enabled: has, run: () => savePdf(false) });
-cmd('saveCopy', { label: 'Save a copy…', icon: 'copy', key: 'Mod-Shift-s', enabled: has, run: () => savePdf(true) });
+cmd('saveAs', { label: 'Save As…', icon: 'save', key: 'Mod-Shift-s', enabled: has, run: () => savePdf('as') });
+cmd('saveCopy', { label: 'Save a copy…', icon: 'copy', enabled: has, run: () => savePdf('copy') });
+cmd('renameDoc', { label: 'Rename…', icon: 'pencil', enabled: has, run: () => serial(renameDocument) });
+cmd('duplicateDoc', { label: 'Duplicate', icon: 'files', enabled: has, run: () => serial(duplicateDocument) });
+cmd('exportDocx', { rlabel: 'Word', label: 'Export to Word (.docx)…', icon: 'file-type', enabled: has, run: exportDocx });
 cmd('closeDoc', { label: 'Close', icon: 'x', key: 'Mod-w', enabled: has, run: () => serial(closeDocument) });
 cmd('sample', { label: 'Open the sample PDF', icon: 'book-open', run: () => serial(openSample) });
 cmd('merge', { label: 'Combine PDFs…', icon: 'files', run: () => $('#mergeInput').click() }); // a list to order first: 60-pages.js
@@ -5341,13 +5601,13 @@ function shortcutsDialog() {
   return dialog('Keyboard shortcuts', `<div style="display:grid;grid-template-columns:1fr auto;gap:6px 18px">${rows.map(row).join('')}</div>`, [{ label: 'Close', primary: true }]);
 }
 cmd('legal', { label: 'Terms of Use and Privacy', icon: 'scale', run: () => openExternal('https://bradcowdrey.com/legal') });
-cmd('share', { label: 'Share…', icon: 'share', enabled: has, get hidden() { return !NATIVE && !webCanSharePdf(); }, run: sharePdf });
+cmd('share', { label: 'Share…', icon: 'share', enabled: has, get hidden() { return (!NATIVE || WIN_APP) && !webCanSharePdf(); }, run: sharePdf });
 cmd('shareApp', { label: 'Share Cowdrey.PDF…', icon: 'heart', run: () => openShareApp() });
-cmd('checkUpdates', { label: 'Check for updates…', icon: 'refresh-cw', hidden: !(MAC_APP || ANDROID_APP) || APP_STORE_BUILD, run: () => checkForUpdates(true) });
+cmd('checkUpdates', { label: 'Check for updates…', icon: 'refresh-cw', hidden: !(MAC_APP || ANDROID_APP) || APP_STORE_BUILD || WIN_APP, run: () => checkForUpdates(true) }); // Windows: new versions come as a new installer
 
 const fmtKey = (k) => k ? k.split(/-(?=.)/).map((p) => isMac ? ({ Mod: '⌘', Shift: '⇧', Alt: '⌥' }[p] || p.toUpperCase()) : ({ Mod: 'Ctrl', Shift: 'Shift', Alt: 'Alt' }[p] || p.toUpperCase())).join(isMac ? '' : '+') : '';
 const MENUS = [
-  ['File', ['open', 'openRecent', 'save', 'saveCopy', 'share', '-', 'merge', 'exportImage', 'exportText', '-', 'print', '-', 'closeDoc']],
+  ['File', ['open', 'openRecent', '-', 'save', 'saveAs', 'saveCopy', 'share', '-', 'renameDoc', 'duplicateDoc', '-', 'merge', 'exportDocx', 'exportImage', 'exportText', '-', 'print', '-', 'closeDoc']],
   ['Edit', ['undo', 'redo', '-', 'deleteMark', '-', 'find', '-', 'tool_edit', 'tool_erase', 'tool_text', 'image']],
   ['View', ['sidebar', 'darkPage', '-', 'zoomIn', 'zoomOut', 'zoomFit', 'zoomPage', 'zoom100', '-', 'theme_system', 'theme_light', 'theme_dark']],
   ['Comment', ['tool_select', 'tool_highlight', 'tool_pen', 'tool_rect', 'tool_note']], // Signature is under Protect (the Comment tab's Add has it too)
@@ -5525,7 +5785,7 @@ const copyLink = () => copyText(APP_URL, 'Link to Cowdrey.PDF copied');
 async function shareApp() {
   const text = `${SHARE_TEXT} ${APP_URL}`;
   try {
-    if (MAC_APP) return await NATIVE.core.invoke('plugin:sharekit|share_text', { text, position: shareAppAnchor() });
+    if (MAC_APP && !WIN_APP) return await NATIVE.core.invoke('plugin:sharekit|share_text', { text, position: shareAppAnchor() });
     if (ANDROID_APP) return await NATIVE.core.invoke('plugin:sharekit|share_text', { text, mimeType: 'text/plain', title: 'Cowdrey.PDF' });
     if (MOBILE_APP) {
       const icon = ($('.titlebar .logo') || {}).src || '';
@@ -5677,13 +5937,13 @@ document.addEventListener('pointermove', (e) => { if (ctxPress && e.pointerId ==
 document.addEventListener('pointerup', ctxPressEnd, true); document.addEventListener('pointercancel', ctxPressEnd, true);
 // Ribbon tabs, in order. A tab with no groups is not shown. Features add groups with ribbonAdd().
 const RIBBON = {
-  home: ['Home', [['File', ['open', 'print']] /* Save PDF: in the title bar, always in view */, ['Edit', ['undo', 'redo', 'find']], ['View', ['tool_hand', 'vw_layout', 'zoomIn', 'zoomOut', 'zoomFit', 'zoomPage', 'zoom100', 'sidebar', 'darkPage'], 'rows', 'keep']]],
+  home: ['Home', [['File', ['open', 'saveAs', 'print']] /* Save PDF: in the title bar, always in view */, ['Edit', ['undo', 'redo', 'find']], ['View', ['tool_hand', 'vw_layout', 'zoomIn', 'zoomOut', 'zoomFit', 'zoomPage', 'zoom100', 'sidebar', 'darkPage'], 'rows', 'keep']]],
   edit: ['Edit', [['Edit the PDF', ['tool_edit', 'tool_erase', 'deleteMark']], ['Add', ['tool_text', 'image']]]],
   markup: ['Comment', [['Tools', ['tool_select', 'tool_pen', 'tool_note']] /* Highlight: in Text mark-up */, ['Colour', 'COLORS', 'swatches'], ['Shapes', ['tool_rect'], 'icons'], ['Add', []]]], // Signature: on the Protect tab, and in Add
   pages: ['Pages', [['Rotate', ['rotR']], ['Order', ['up', 'down', 'dup']], ['Remove', ['delPage', 'extract']]]],
   forms: ['Forms', []],
   protect: ['Protect', []],
-  export: ['Export', [['Save', ['saveCopy', 'share']], ['Export', ['exportImage', 'exportText', 'print']]]],
+  export: ['Export', [['Save', ['saveAs', 'saveCopy', 'share']], ['Export', ['exportDocx', 'exportImage', 'exportText', 'print']]]],
 };
 // Adds commands to a ribbon group (made if missing; `before` names a group to put it in front of). `look` makes a
 // compact group on wide screens: 'rows' (small buttons with their names, two rows) or 'icons' (a grid of icons).
@@ -6017,11 +6277,13 @@ document.addEventListener('keydown', (e) => {
   }
   if (mod) {
     const key = (e.shiftKey ? 'Shift-' : '') + (e.altKey ? 'Alt-' : '') + e.key.toLowerCase();
-    const map = { 'o': 'open', 'w': 'closeDoc', 's': 'save', 'shift-s': 'saveCopy', 'p': 'print', 'z': 'undo', 'shift-z': 'redo', 'y': 'redo', 'f': 'find', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomPage', '1': 'zoom100', '2': 'zoomFit', 'r': 'rotR', 'alt-s': 'sidebar' };
+    const map = { 'o': 'open', 'n': 'crdNewBlank', 'w': 'closeDoc', 's': 'save', 'shift-s': 'saveAs', 'p': 'print', 'z': 'undo', 'shift-z': 'redo', 'y': 'redo', 'f': 'find', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomPage', '1': 'zoom100', '2': 'zoomFit', 'r': 'rotR', 'alt-s': 'sidebar' };
     const id = map[key.replace('Shift-', 'shift-').replace('Alt-', 'alt-')];
-    if (id && !(typing && ['z', 'shift-z', 'y'].includes(key.toLowerCase()))) { e.preventDefault(); run(id); }
+    if (id && C[id] && !(typing && ['z', 'shift-z', 'y'].includes(key.toLowerCase()))) { e.preventDefault(); run(id); }
     return;
   }
+  // F12: Save As, as in Word and Acrobat on Windows; F2 on the title renames, as in Explorer.
+  if (e.key === 'F12' && !e.shiftKey && !e.altKey) { e.preventDefault(); if (doc) run('saveAs'); return; }
   if (typing) return;
   if (kbEditKey(e)) return;
   if (e.key === 'Enter' && doc && keyPlaces(app.dataset.tool)) {
@@ -6105,7 +6367,8 @@ function applyTheme() {
   if (ANDROID_APP) androidCall('systemBars', { dark: S.theme === 'dark' || (S.theme === 'system' && (androidNight != null ? androidNight : matchMedia('(prefers-color-scheme: dark)').matches)) }).catch(() => {});
 }
 $('#themeBtn').onclick = () => { S.theme = { system: 'light', light: 'dark', dark: 'system' }[S.theme]; saveSettings(); applyTheme(); toast($('#themeBtn').title); };
-window.addEventListener('beforeunload', (e) => { if (doc && doc.dirty && doc.handle) { e.preventDefault(); e.returnValue = ''; } });
+// Leaving the page (closing the tab, reloading) with changes not saved: the browser asks first, as Word does.
+window.addEventListener('beforeunload', (e) => { if (doc && doc.dirty && !NATIVE) { persistPending(); e.preventDefault(); e.returnValue = ''; } });
 
 // ---- src/features/05-fonts.js
 /* ---------------- fonts: Unicode fonts for text written into the PDF ----------------
@@ -13882,7 +14145,7 @@ function batchCsv(results) {
 /* ----- choosing files and where they go ----- */
 const BATCH_CAN_FOLDER_WEB = typeof window.showDirectoryPicker === 'function';
 const batchInputFromFile = (f, rel) => ({ name: f.name, rel: rel || f.name, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer()) });
-const batchInputFromPath = (path, viaFolder, rel) => ({ name: path.split('/').pop(), path, rel: rel || undefined, viaFolder: !!viaFolder, read: async () => b64ToBytes((await MAC_APP.core.invoke('read_text_file', { path })).content) });
+const batchInputFromPath = (path, viaFolder, rel) => ({ name: fileBase(path), path, rel: rel || undefined, viaFolder: !!viaFolder, read: async () => b64ToBytes((await MAC_APP.core.invoke('read_text_file', { path })).content) });
 async function batchPickFiles() {
   if (MAC_APP) {
     const picked = await MAC_APP.dialog.open({ multiple: true, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
@@ -13927,7 +14190,7 @@ async function batchPickOutFolder() {
     if (!path) return null;
     const at = (name) => path.replace(/\/$/, '') + '/' + name;
     const exists = async (name) => { try { return (await MAC_APP.core.invoke('file_modified', { path: at(name) })) > 0; } catch { return false; } };
-    return { kind: 'folder', label: path.split('/').pop(), exists, write: (name, data) => MAC_APP.core.invoke('write_binary_file', { path: at(name), base64: bytesToB64(data) }) };
+    return { kind: 'folder', label: fileBase(path), exists, write: (name, data) => MAC_APP.core.invoke('write_binary_file', { path: at(name), base64: bytesToB64(data) }) };
   }
   if (!BATCH_CAN_FOLDER_WEB) return null;
   let dh; try { dh = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch { return null; }
@@ -18500,7 +18763,7 @@ async function sgSignWith({ id, place, box, look, o }) {
   if (!where) { toast('The signed PDF was not saved'); return false; }
   // the signed file is the document now
   const path = typeof where === 'string' ? where : undefined;
-  await serial(async () => openBytes(signed, path ? path.split('/').pop() : name, path, path ? await fileTime(path) : 0));
+  await serial(async () => openBytes(signed, path ? fileBase(path) : name, path, path ? await fileTime(path) : 0));
   window.__lastSignedShown = signed.length;
   if (!MAC_APP) toast(NATIVE ? 'Signed.' : 'Signed. The signed PDF is in your downloads.');
   return true;
@@ -25324,7 +25587,7 @@ async function cmpPick(thenDialog = true) {
     try {
       const f = await MAC_APP.core.invoke('read_text_file', { path });
       cmpPicked = { bytes: b64ToBytes(f.content), name: f.name, date: (await fileTime(path)) ? new Date(await fileTime(path)) : null };
-    } catch (e) { console.error(e); toast(`Could not open ${path.split('/').pop()}.`); return null; }
+    } catch (e) { console.error(e); toast(`Could not open ${fileBase(path)}.`); return null; }
     if (thenDialog) cmpDialog(cmpPicked);
     return cmpPicked;
   }
@@ -29695,7 +29958,7 @@ async function crdExportRun({ format = 'png', dpi = 150, range } = {}) {
 }
 
 /* ---- commands, menus, ribbon, the empty screen ---- */
-cmd('crdNewBlank', { label: 'New blank PDF…', icon: 'file-plus', run: crdNewBlank });
+cmd('crdNewBlank', { label: 'New blank PDF…', icon: 'file-plus', key: 'Mod-n', run: crdNewBlank });
 cmd('crdNewPictures', { label: 'New PDF from pictures…', icon: 'images', run: crdPickPictures });
 cmd('crdNewClip', { label: 'New PDF from clipboard…', icon: 'clipboard-paste', run: crdFromClipboard });
 cmd('crdBlank', { label: 'Blank PDF…', icon: 'file-plus', run: crdNewBlank });
@@ -29907,19 +30170,20 @@ function androidStart() {
 let quitAsked = false;
 async function beforeQuit() {
   if (quitAsked) return; // already asking: that answer decides
-  const ask = !!(doc && doc.dirty && doc.path);
+  const ask = !!(doc && doc.dirty);
   // Hold the quit before anything slow, so the app doesn't close before the question appears.
   if (ask) { quitAsked = true; await NATIVE.core.invoke('hold_quit', { hold: true }).catch(() => {}); }
   clearTimeout(persistTimer);
   try { await persistNow(); } catch {}
   if (ask) {
-    const a = await dialog(`Save changes to ${doc.name}?`, '<p>Your changes are kept in Recent on this Mac either way. Saving also updates the file.</p>', [{ label: 'Cancel' }, { label: "Don't save", value: 'no' }, { label: 'Save', value: 'save', primary: true }]);
+    const a = await askSaveChanges();
     quitAsked = false;
     if (!a || (a === 'save' && !(await savePdf(false)))) { await NATIVE.core.invoke('hold_quit', { hold: false }).catch(() => {}); return; }
+    if (a === 'no') { discardChanges(); try { await persistNow(); } catch {} }
   }
   NATIVE.core.invoke('quit_app').catch(() => {});
 }
-const ACCEL = { 'Mod-o': 'CmdOrCtrl+O', 'Mod-w': 'CmdOrCtrl+W', 'Mod-s': 'CmdOrCtrl+S', 'Mod-Shift-s': 'CmdOrCtrl+Shift+S', 'Mod-p': 'CmdOrCtrl+P', 'Mod-z': 'CmdOrCtrl+Z', 'Mod-Shift-z': 'CmdOrCtrl+Shift+Z', 'Mod-f': 'CmdOrCtrl+F', 'Mod-=': 'CmdOrCtrl+=', 'Mod--': 'CmdOrCtrl+-', 'Mod-0': 'CmdOrCtrl+0', 'Mod-1': 'CmdOrCtrl+1', 'Mod-2': 'CmdOrCtrl+2', 'Mod-r': 'CmdOrCtrl+R', 'Mod-Alt-s': 'CmdOrCtrl+Alt+S', 'Mod-Shift-r': 'CmdOrCtrl+Shift+R' };
+const ACCEL = { 'Mod-o': 'CmdOrCtrl+O', 'Mod-w': 'CmdOrCtrl+W', 'Mod-s': 'CmdOrCtrl+S', 'Mod-Shift-s': 'CmdOrCtrl+Shift+S', 'Mod-n': 'CmdOrCtrl+N', 'Mod-p': 'CmdOrCtrl+P', 'Mod-z': 'CmdOrCtrl+Z', 'Mod-Shift-z': 'CmdOrCtrl+Shift+Z', 'Mod-f': 'CmdOrCtrl+F', 'Mod-=': 'CmdOrCtrl+=', 'Mod--': 'CmdOrCtrl+-', 'Mod-0': 'CmdOrCtrl+0', 'Mod-1': 'CmdOrCtrl+1', 'Mod-2': 'CmdOrCtrl+2', 'Mod-r': 'CmdOrCtrl+R', 'Mod-Alt-s': 'CmdOrCtrl+Alt+S', 'Mod-Shift-r': 'CmdOrCtrl+Shift+R' };
 // The Mac menu bar, built from the same menus. Undo and Redo are the app's own (the PDF edits), and Cut, Copy,
 // Paste and Select All are the system's, for text fields. Checkmarks and greyed-out commands follow the app: the
 // whole menu bar is sent when its items change, and only the items that were turned on or off otherwise.
@@ -29957,7 +30221,7 @@ function macMenuDelta(menus, last) {
 }
 TEST_HOOKS.macMenuSpec = macMenuSpec; TEST_HOOKS.macMenuDelta = macMenuDelta;
 function macMenu() {
-  if (!MAC_APP) return;
+  if (!MAC_APP || WIN_APP) return; // Windows keeps the app's own menus in the window, as Word and Acrobat do
   const { send, state } = macMenuDelta(macMenuSpec(), lastEnabled);
   if (!send) return;
   lastEnabled = state; lastMenu = state.shape;
@@ -29967,7 +30231,7 @@ function macMenu() {
 }
 // Undo and Redo in the menu follow the focus too (a text field has its own undo).
 if (MAC_APP) { document.addEventListener('focusin', () => scheduleMacMenu()); document.addEventListener('focusout', () => scheduleMacMenu()); }
-function scheduleMacMenu() { if (!MAC_APP) return; clearTimeout(menuTimer); menuTimer = setTimeout(macMenu, 120); }
+function scheduleMacMenu() { if (!MAC_APP || WIN_APP) return; clearTimeout(menuTimer); menuTimer = setTimeout(macMenu, 120); }
 if (NATIVE) {
   NATIVE.event.listen('open-files', () => serial(takeOpened));
   NATIVE.event.listen('menu-command', (e) => {
@@ -29996,7 +30260,7 @@ serial(async () => {
   if (last && !doc) { try { await openStored(last); } catch (e) { console.warn(e); } }
   sideNoDoc();
 });
-if ((MAC_APP || ANDROID_APP) && !APP_STORE_BUILD && Date.now() - (store.get('updateChecked', 0) || 0) > 864e5) setTimeout(() => checkForUpdates(false), 8000);
+if ((MAC_APP || ANDROID_APP) && !APP_STORE_BUILD && !WIN_APP && Date.now() - (store.get('updateChecked', 0) || 0) > 864e5) setTimeout(() => checkForUpdates(false), 8000);
 if (ANDROID_APP) androidStart();
 // For tests and automation
 window.__cowdreyPdf = { ...TEST_HOOKS, get doc() { return doc; }, openBytes, buildPdf, run, setTool, views: () => views, highlightSelection, get current() { return current; }, contentMap: (n) => contentMap(views[n].page), tokenize: (t) => tokenizeContent(t).length };

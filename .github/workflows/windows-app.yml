@@ -1,0 +1,86 @@
+name: Windows app
+
+# Builds Cowdrey.PDF for Windows 10 and 11 (64-bit): an installer (.exe, NSIS) and a Windows Installer package (.msi).
+# The same web app and Rust shell as the Mac app (desktop/src-tauri), with the app's own menus in the window, PDFs
+# opened from Explorer (double-click, Open with) and one running copy that new files go to.
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    # Build again when the version number, the Rust side or this workflow changes on main.
+    paths:
+      - desktop/src-tauri/tauri.conf.json
+      - desktop/src-tauri/Cargo.toml
+      - desktop/src-tauri/src/**
+      - .github/workflows/windows-app.yml
+  workflow_dispatch:
+
+# contents: write lets the job attach the installers to the GitHub release of the same version.
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build the Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install build tools and libraries
+        working-directory: desktop
+        run: npm ci
+
+      - name: Bundle the web app for offline use
+        working-directory: desktop
+        run: node build.mjs
+
+      # No in-place updates on Windows yet (the update feed lists the Mac app only), so no updater artifacts: a new
+      # version is a new installer, which installs over the old one and keeps its settings and Recent documents.
+      - name: Build the installer and the .msi
+        working-directory: desktop
+        run: npx tauri build --bundles nsis,msi
+
+      - name: Name the installers
+        id: out
+        shell: bash
+        run: |
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          B=desktop/src-tauri/target/release/bundle
+          mkdir -p out
+          cp "$B/nsis/Cowdrey.PDF_${V}_x64-setup.exe" "out/Cowdrey.PDF_${V}_x64-setup.exe"
+          cp "$B/msi/Cowdrey.PDF_${V}_x64_en-US.msi" "out/Cowdrey.PDF_${V}_x64_en-US.msi"
+          # a fixed name too, so the README can link to the latest one
+          cp "out/Cowdrey.PDF_${V}_x64-setup.exe" out/Cowdrey.PDF-Setup.exe
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cowdrey.PDF-windows-${{ steps.out.outputs.version }}
+          path: out/*
+
+      # Attached to the release of the same version, which the Mac workflow makes; if it isn't there yet, the
+      # installers stay on this run (above) and the next run attaches them.
+      - name: Attach the installers to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.out.outputs.version }}
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$V" out/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            echo "No release v$V yet: the installers are attached to this workflow run."
+          fi
