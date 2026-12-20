@@ -214,16 +214,14 @@ async function openBytes(bytes, name, handle, mtime) {
   let id = uid();
   const again = await sameFileAs(bytes, name, handle);
   if (again === 'open') { toast(`${doc.name} is already open`); return true; }
+  // A file whose document has unsaved changes: Acrobat and Word switch to that document, changes and all.
   if (again && again.dirty) {
-    const a = await dialog(`${again.name} has changes that were not saved`, '<p>You changed this PDF here and did not save those changes to the file. Open the file as it is now, or go on with your changes?</p>', [{ label: 'Cancel' }, { label: 'Open the file', value: 'file' }, { label: 'Keep my changes', value: 'keep', primary: true }]);
-    if (!a) return false;
-    if (a === 'keep') {
-      if (!(await openStored(again.id))) return false;
-      if (handle && typeof handle === 'object') doc.handle = handle;
-      if (typeof handle === 'string') { doc.path = handle; doc.mtime = mtime || 0; }
-      setSaved(false); persist();
-      return true;
-    }
+    if (!(await openStored(again.id))) return false;
+    if (handle && typeof handle === 'object') doc.handle = handle;
+    if (typeof handle === 'string') { doc.path = handle; doc.mtime = mtime || 0; }
+    setSaved(false); persist();
+    toast(`${doc.name} has changes you haven't saved`);
+    return true;
   }
   if (again) id = again.id;
   let pd;
@@ -252,7 +250,9 @@ async function sameFileAs(bytes, name, handle) {
   const same = async (r) => {
     if (path) return r.path === path;
     if (h && r.handle && typeof h.isSameEntry === 'function') { try { return await h.isSameEntry(r.handle); } catch { return false; } }
-    return !r.path && r.name === plain && r.sources && r.sources.length === 1 && sameBytes(r.sources[0], bytes);
+    // Known only by name and bytes (a browser that hands over no file): the same unedited PDF is listed once, but
+    // one with changes is never taken for it, since it may be another copy of the file.
+    return !r.path && !r.dirty && r.name === plain && r.sources && r.sources.length === 1 && sameBytes(r.sources[0], bytes);
   };
   if (doc && await same(doc)) return doc.dirty ? 'open' : { id: doc.id, name: doc.name, dirty: false };
   for (const r of await listDocs()) if ((!doc || r.id !== doc.id) && await same(r)) return { id: r.id, name: r.name, dirty: !!r.dirty };
@@ -4745,7 +4745,7 @@ document.addEventListener('pointermove', (e) => { if (ctxPress && e.pointerId ==
 document.addEventListener('pointerup', ctxPressEnd, true); document.addEventListener('pointercancel', ctxPressEnd, true);
 // Ribbon tabs, in order. A tab with no groups is not shown. Features add groups with ribbonAdd().
 const RIBBON = {
-  home: ['Home', [['File', ['open', 'saveAs', 'print']] /* Save PDF: in the title bar, always in view */, ['Edit', ['undo', 'redo', 'find']], ['View', ['tool_hand', 'vw_layout', 'zoomIn', 'zoomOut', 'zoomFit', 'zoomPage', 'zoom100', 'sidebar', 'darkPage'], 'rows', 'keep']]],
+  home: ['Home', [['File', ['open', 'print']] /* Save PDF: in the title bar, always in view */, ['Edit', ['undo', 'redo', 'find']], ['View', ['tool_hand', 'vw_layout', 'zoomIn', 'zoomOut', 'zoomFit', 'zoomPage', 'zoom100', 'sidebar', 'darkPage'], 'rows', 'keep']]],
   edit: ['Edit', [['Edit the PDF', ['tool_edit', 'tool_erase', 'deleteMark']], ['Add', ['tool_text', 'image']]]],
   markup: ['Comment', [['Tools', ['tool_select', 'tool_pen', 'tool_note']] /* Highlight: in Text mark-up */, ['Colour', 'COLORS', 'swatches'], ['Shapes', ['tool_rect'], 'icons'], ['Add', []]]], // Signature: on the Protect tab, and in Add
   pages: ['Pages', [['Rotate', ['rotR']], ['Order', ['up', 'down', 'dup']], ['Remove', ['delPage', 'extract']]]],

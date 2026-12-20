@@ -16,6 +16,7 @@ async function test(name, fn) {
   try { await Promise.race([fn(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(`timed out after ${limit / 1000} s`)), limit); })]); results.push([true, name]); }
   catch (e) { results.push([false, name, e.message.split('\n')[0]]); }
   finally { clearTimeout(timer); }
+  if (process.env.PROGRESS) { const [pass, , err] = results[results.length - 1]; console.error(`${pass ? 'PASS' : 'FAIL'}  ${name}${err ? '\n      ' + err : ''}`); }
 }
 const eq = (a, b, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
 const ok = (v, m) => { if (!v) throw new Error(m || 'not ok'); };

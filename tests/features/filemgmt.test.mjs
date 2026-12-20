@@ -121,21 +121,26 @@ export default async (h) => {
     await p.ctx.close();
   });
 
-  await test('files: opening the same file again keeps one entry in Recent; with unsaved changes it asks which to open', async () => {
-    const p = await open(); await openPdf(p);
+  await test('files: opening the same file again keeps one entry in Recent; a file with unsaved changes switches to them, as in Acrobat', async () => {
+    const p = await open({ init: fakeHandles }); await openPdf(p);
     await openPdf(p); await p.waitForTimeout(300);
     eq((await recent(p)).length, 1, 'opened twice, listed once');
-    await mark(p); await p.waitForTimeout(400);
-    // open another PDF, then the first file again: it had changes never saved to the file
-    await openPdf(p, path.join(root, 'tests/fixtures/word.pdf'), 'Letter.pdf');
-    const again = p.evaluate(async (b) => { const bin = atob(b); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return window.__cowdreyPdf.openBytes(u, 'Quarterly report.pdf'); }, sample);
-    await p.waitForSelector('#dialog[open]');
-    ok(/has changes that were not saved/.test(await p.textContent('#dialog h2')), 'asks');
-    await answer(p, 'Keep my changes'); eq(await again, true); await p.waitForTimeout(500);
-    const d = await docOf(p);
-    eq([d.name, d.marks, d.dirty], ['Quarterly report', 1, true], 'its changes are back');
-    eq((await recent(p)).length, 2, 'still two documents in Recent');
     eq(p.errors, []); await p.ctx.close();
+    // the Mac app: the same file again (the same path) switches to its unsaved changes, with no second copy
+    const m = await open({ init: macApp({ files: [{ name: 'Contract.pdf', path: '/Users/me/Contract.pdf', content: sample }] }) });
+    await waitPages(m); await m.waitForTimeout(400); await mark(m);
+    await openPdf(m, path.join(root, 'tests/fixtures/word.pdf'), 'Letter.pdf');
+    eq(await m.evaluate(async (b) => { const bin = atob(b); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return window.__cowdreyPdf.openBytes(u, 'Contract.pdf', '/Users/me/Contract.pdf', 1000); }, sample), true);
+    await m.waitForTimeout(500);
+    const d = await docOf(m);
+    eq([d.name, d.marks, d.dirty, d.path], ['Contract', 1, true, '/Users/me/Contract.pdf'], 'its changes are back');
+    eq((await recent(m)).length, 2, 'Contract and Letter, each once');
+    eq(m.errors, []); await m.ctx.close();
+    const q = await open();
+    // a PDF known only by name and bytes, with unsaved changes, is not taken for the same file
+    await openPdf(q); await mark(q); await openPdf(q); await q.waitForTimeout(300);
+    eq([(await docOf(q)).marks, (await recent(q)).length], [0, 2], 'opened fresh beside the edited one');
+    eq(q.errors, []); await q.ctx.close();
   });
 
   await test('files: Open… picks several PDFs at once; each opens as its own document, the last one on screen', async () => {
