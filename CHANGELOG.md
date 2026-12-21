@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Every platform shares one version number.
 
-## Unreleased — asks before a file is replaced
+## 2.2.1 — asks before a file is replaced
 
 - **Save asks before it replaces a file.** Saving over the PDF's own file (Save, and Save in Close and Quit) first asks "Replace “Report.pdf”?", naming its folder, with **Replace**, **Save as new file…** and **Cancel**. "Don't ask again for this document" skips the question for that file while the document is open. On the Mac, in Windows, on Android and in the browser (Chrome and Edge). Save As and Save a Copy already ask in the system's own save dialog when the name is taken; in the desktop apps, a name typed without .pdf that turns out to be taken is now asked about too.
 - **Actions next to the originals** ask before replacing results already there ("Replace 3 files?"), with **Replace** or **Keep both** (a number is added to the new name). Replace writes only over the files it listed.

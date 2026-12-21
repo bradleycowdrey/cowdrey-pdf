@@ -2,7 +2,7 @@
 
 Made from [`listing.json`](listing.json) by `.github/scripts/app_store_listing_md.py`: change listing.json and run the script, never this file by hand. listing.json is what `.github/scripts/app_store_listing.py` sends to App Store Connect. All counts are characters, measured on the exact text in the block (no trailing newline). Keywords are also counted in bytes.
 
-Version 2.2.0. Minimum OS: iOS 15.0 / iPadOS 15.0, macOS 11.0. No sign-in or demo account required.
+Version 2.2.1. Minimum OS: iOS 15.0 / iPadOS 15.0, macOS 11.0. No sign-in or demo account required.
 
 # iPhone and iPad
 
@@ -132,10 +132,11 @@ https://bradcowdrey.com/legal
 - Primary: Productivity
 - Secondary: Business
 
-## What's New in 2.2.0 (474/4000)
+## What's New in 2.2.1 (546/4000)
 
 ```
-Cowdrey.PDF 2.2, still entirely on your iPhone or iPad:
+Cowdrey.PDF 2.2.1, still entirely on your iPhone or iPad:
+- Saving over a file asks first: Replace, Save as new file, or Cancel
 - Duplicate a PDF, with its changes and filled-in form fields
 - Export to Word (.docx): the text of every page, with its headings
 - Rename a document by tapping its name
@@ -267,10 +268,11 @@ annotate,highlight,form,redact,merge,split,ocr,scan,signature,document,watermark
 
 No words from the name or subtitle (cowdrey, pdf, editor, edit, sign, fill, free), no spaces after commas, no plural repeats.
 
-## What's New in 2.2.0 (536/4000)
+## What's New in 2.2.1 (608/4000)
 
 ```
-Cowdrey.PDF 2.2, still entirely on your Mac:
+Cowdrey.PDF 2.2.1, still entirely on your Mac:
+- Saving over a file asks first: Replace, Save as new file, or Cancel
 - Save, Save As (Cmd-Shift-S) and Save a Copy work as in Word and Acrobat: after Save As, the document is the new file
 - Close and Quit ask Save, Don't Save or Cancel, and Don't Save discards the changes
 - The window title shows "Edited" until you save
