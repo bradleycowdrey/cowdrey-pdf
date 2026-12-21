@@ -40,6 +40,12 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # veraPDF, kept between runs: Maven Central limits how often a runner may download it (run 51: HTTP 429).
+      - uses: actions/cache@v4
+        with:
+          path: tests/conformance/.cache/verapdf-cli-1.30.4.jar
+          key: verapdf-cli-1.30.4
+
       # PDF/A and PDF/X (package 3): makes the input files, exports each through the app, validates every PDF/A output
       # with veraPDF (from Maven Central, checksum pinned) and every PDF/X output with tests/conformance/pdfx_check.py.
       - name: PDF/A and PDF/X conformance
@@ -53,7 +59,7 @@ jobs:
             python3 -m venv "$RUNNER_TEMP/py3" && export PATH="$RUNNER_TEMP/py3/bin:$PATH"
             pip install --quiet fonttools==4.68.0 pillow==12.3.0 pikepdf==10.18.2
             J=tests/conformance/.cache/verapdf-cli-1.30.4.jar; mkdir -p tests/conformance/.cache
-            curl -fsSL -o "$J" https://repo1.maven.org/maven2/org/verapdf/apps/cli/1.30.4/cli-1.30.4.jar
+            [[ -s "$J" ]] || curl -fsSL --retry 6 --retry-delay 60 --retry-all-errors -o "$J" https://repo1.maven.org/maven2/org/verapdf/apps/cli/1.30.4/cli-1.30.4.jar
             echo "f00c4d2a18dd3af7e9450bc9ac6688726fc4acf1a9d97d52e3e992021e84f93e  $J" | sha256sum -c -
             VERAPDF="$J" node tests/conformance/pkg3.mjs
           } 2>&1 | tee -a "$L"
