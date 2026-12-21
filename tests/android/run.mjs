@@ -471,6 +471,13 @@ await test('Save PDF: Android\'s save dialog; the file in Downloads is the PDF w
   shot('saved-dark');
 });
 
+// Saving over the file it was saved to asks first ("Replace “X.pdf”?"): answered with a tap on Replace.
+async function tapReplace(timeout = 20000) {
+  await page.waitForFunction(() => { const d = document.querySelector('#dialog'); return d && d.open && /^Replace “.+”\?$/.test(d.querySelector('h2').textContent); }, null, { timeout });
+  log('  asked first:', await page.evaluate(() => document.querySelector('#dialog h2').textContent), '· Replace');
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.textContent === 'Replace'), 'Replace has the focus');
+  await A.tapEl(page, '#dialog .dlg-foot .btn.primary');
+}
 await test('Save again: goes straight to the same file; Save as copy and a cancelled save leave "Edited"', async () => {
   await run('tool_rect');
   const [x1, y1] = await at(0, 100, 150), [x2, y2] = await at(0, 250, 100);
@@ -478,8 +485,9 @@ await test('Save again: goes straight to the same file; Save as copy and a cance
   ok(/Edited · Save to update the file/.test(await saveState()), await saveState());
   const before = A.listDownloads();
   await A.tapEl(page, '#saveBtn');
+  await tapReplace();
   await page.waitForFunction(() => /Saved/.test(document.querySelector('#saveState').textContent), null, { timeout: 20000 });
-  ok(!isDocs(), 'no dialog the second time');
+  ok(!isDocs(), 'no save dialog the second time');
   eq(A.listDownloads(), before, 'no new file');
   const d = await L.PDFDocument.load(A.pullDownload(savedName), { updateMetadata: false });
   const subs = d.getPage(0).node.Annots().asArray().map((r) => String(d.context.lookup(r).get(L.PDFName.of('Subtype'))));
@@ -1107,8 +1115,9 @@ await test('large file: a 12 MB PDF opened from Android and saved back through t
   await run('tool_rect'); const [a1, b1] = await at(0, 300, 760), [a2, b2] = await at(0, 450, 720); await A.swipeCss(page, a1, b1, a2, b2, 400); await run('tool_select');
   const before = A.listDownloads();
   await A.tapEl(page, '#saveBtn');
+  await tapReplace(60000);
   await page.waitForFunction(() => /Saved/.test(document.querySelector('#saveState').textContent), null, { timeout: 60000 });
-  ok(!isDocs(), 'no dialog the second time'); eq(A.listDownloads(), before, 'no new file');
+  ok(!isDocs(), 'no save dialog the second time'); eq(A.listDownloads(), before, 'no new file');
   r = await check(A.pullDownload(name));
   log('  saved again:', JSON.stringify({ pages: r.pages, imageIntact: r.sha === big.sha, comments: r.subs }));
   ok(r.sha === big.sha && r.subs.filter((x) => x === '/Square').length === 2, 'the same file, with both boxes and the whole picture');
