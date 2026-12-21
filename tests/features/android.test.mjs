@@ -58,10 +58,13 @@ export default async (h) => {
     await p.evaluate(() => window.__cowdreyPdf.run('save')); await p.waitForTimeout(600);
     ok(/Saved/.test(await state(p)), await state(p));
     ok(/Saved Quarterly report\.pdf/.test(await p.textContent('#toast')), await p.textContent('#toast'));
-    // the next save goes to the same file, with no dialog
+    // the next save goes to the same file, with no save dialog, after asking to replace it
     await draw(p);
     ok(/Save to update the file/.test(await state(p)), await state(p));
-    await p.evaluate(() => window.__cowdreyPdf.run('save')); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__cowdreyPdf.run('save'); }); await p.waitForSelector('#dialog[open]');
+    ok(/^Replace “.+\.pdf”\?$/.test(await p.textContent('#dialog h2')), await p.textContent('#dialog h2'));
+    eq((await native(p, 'writeTo')).length, 0, 'nothing written before the answer');
+    await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(600);
     eq((await native(p, 'writeTo')).map((a) => a.args.uri), ['content://docs/document/1']);
     eq((await native(p, 'saveAs')).length, 2, 'no third dialog');
     ok(/Saved/.test(await state(p)), await state(p));
@@ -78,7 +81,8 @@ export default async (h) => {
     await openPdf(p); await draw(p);
     await p.evaluate(() => window.__cowdreyPdf.run('save')); await p.waitForTimeout(500);
     await draw(p);
-    await p.evaluate(() => window.__cowdreyPdf.run('save')); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__cowdreyPdf.run('save'); }); await p.waitForSelector('#dialog[open]');
+    await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(600); // Replace
     eq((await native(p, 'saveAs')).length, 2); eq(await p.textContent('#docTitle'), 'B');
     await p.ctx.close();
   });
@@ -294,7 +298,9 @@ export default async (h) => {
     const bytes = await p.evaluate((f) => Array.from(window.__files[f], (c) => c.charCodeAt(0)), path);
     eq((await h.PDFDocument.load(new Uint8Array(bytes))).getForm().getTextField('name').getText(), 'Typed then saved');
     // a checkbox is not typing: the focus moves as usual
-    await p.tap('.annotationLayer .checkBox input'); await p.tap('#saveBtn'); await p.waitForTimeout(600);
+    await p.tap('.annotationLayer .checkBox input'); await p.tap('#saveBtn'); await p.waitForSelector('#dialog[open]');
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.textContent), 'Replace', 'the file is there: asked first, Replace ready for Enter');
+    await p.tap('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(600);
     eq(await p.evaluate(() => document.activeElement && document.activeElement.id), 'saveBtn');
     // Find's arrows are next to its field: typing goes on (the keyboard stays up)
     await p.evaluate(() => window.__cowdreyPdf.run('find')); await p.waitForSelector('#findInput:focus');

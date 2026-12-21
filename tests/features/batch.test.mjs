@@ -199,16 +199,17 @@ export default async (h) => {
     eq(p.errors, []); await p.ctx.close();
   });
 
-  await test('actions on the Mac: many files from the Open panel, a folder (list_folder), results next to the originals with a suffix', async () => {
+  await test('actions on the Mac: many files from the Open panel, a folder (list_folder), results next to the originals with a suffix; results already there: Keep both or Replace', async () => {
     const fl = await files();
     const init = [(o) => {
-      window.__calls = [];
+      window.__calls = []; window.__disk = new Set(['/Users/me/Case/Alpha reviewed.pdf']); // an earlier result
       const content = Object.fromEntries(o.files.map((f) => ['/Users/me/Case/' + f.name, f.b64]));
       window.__TAURI__ = {
         core: { invoke: async (c, a) => {
           window.__calls.push([c, a && a.path, a && a.dir]);
           if (c === 'take_opened_files') return [];
-          if (c === 'file_modified') return 1000;
+          if (c === 'file_modified') return content[a.path] || window.__disk.has(a.path) ? 1000 : 0;
+          if (c === 'write_binary_file') window.__disk.add(a.path);
           if (c === 'read_text_file') return { name: a.path.split('/').pop(), path: a.path, content: content[a.path] };
           if (c === 'list_folder') return { name: 'Case', files: o.files.map((f) => ({ path: f.name, modified: 1 })), folders: [] };
           return null;
@@ -229,9 +230,26 @@ export default async (h) => {
     ok(await p.isVisible('#dialog [data-out="next"]'), 'Next to the originals is offered');
     await p.check('#dialog input[value="next"]'); await p.fill('#batchSuffix', ' reviewed');
     await answer(p, 'Run on 3 files');
+    // Alpha reviewed.pdf is there from before: asked first
+    await p.waitForFunction(() => /Replace “Alpha reviewed\.pdf”\?/.test((document.querySelector('#dialog[open] h2') || {}).textContent || ''));
+    eq(await p.evaluate(() => window.__calls.filter((c) => c[0] === 'write_binary_file').length), 0, 'nothing written before the answer');
+    await answer(p, 'Keep both');
     await p.waitForFunction(() => /3 files done/.test((document.querySelector('#dialog .batch-head') || {}).textContent || ''), null, { timeout: 30000 });
     const written = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'write_binary_file').map((c) => c[1]));
-    eq(written, ['/Users/me/Case/Alpha reviewed.pdf', '/Users/me/Case/Bravo reviewed.pdf', '/Users/me/Case/Charlie reviewed.pdf']);
+    eq(written, ['/Users/me/Case/Alpha reviewed (2).pdf', '/Users/me/Case/Bravo reviewed.pdf', '/Users/me/Case/Charlie reviewed.pdf'], 'Keep both: the earlier result kept');
+    await answer(p, 'Done');
+    // the same again, with the text too: now all three PDFs are there; Replace writes over them, and only them (the
+    // person's own Alpha.txt, never named in the question, is kept)
+    await p.evaluate((a) => window.__cowdreyPdf.batchKeep({ ...a, name: 'Review text', steps: [...a.steps, { id: 'text', opts: { keepPdf: true } }] }), ACTION);
+    await p.evaluate(() => { window.__calls = []; window.__disk.add('/Users/me/Case/Alpha.txt'); window.__cowdreyPdf.run('batch'); }); await p.waitForSelector('#dialog[open] .batch-acts');
+    await p.click('#dialog .batch-act:has(strong:text-is("Review text")) [data-do="run"]'); await p.waitForSelector('#dialog[open] #batchFileList');
+    await p.click('#batchFolder'); await p.waitForFunction(() => document.querySelectorAll('#batchFileList li:not(.batch-empty)').length === 3);
+    await p.check('#dialog input[value="next"]'); await p.fill('#batchSuffix', ' reviewed');
+    await answer(p, 'Run on 3 files');
+    await p.waitForFunction(() => /Replace 3 files\?/.test((document.querySelector('#dialog[open] h2') || {}).textContent || ''));
+    await answer(p, 'Replace');
+    await p.waitForFunction(() => /3 files done/.test((document.querySelector('#dialog .batch-head') || {}).textContent || ''), null, { timeout: 30000 });
+    eq(await p.evaluate(() => window.__calls.filter((c) => c[0] === 'write_binary_file').map((c) => c[1])), ['/Users/me/Case/Alpha reviewed.pdf', '/Users/me/Case/Alpha (2).txt', '/Users/me/Case/Bravo reviewed.pdf', '/Users/me/Case/Bravo.txt', '/Users/me/Case/Charlie reviewed.pdf', '/Users/me/Case/Charlie.txt'], 'Replace: the PDFs named written over; Alpha.txt kept');
     await answer(p, 'Done');
     eq(p.errors, []); await p.ctx.close();
   });

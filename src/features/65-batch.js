@@ -319,7 +319,8 @@ async function batchUnique(used, name, exists) {
 // progress: { cancelled, file(i, status, note) }. Returns { results, files, csv, cancelled }.
 async function batchRun(action, inputs, { out = { kind: 'zip' }, progress = null, secrets = {} } = {}) {
   const steps = action.steps.map((s) => ({ ...s, def: batchStep(s.id) }));
-  const counter = {}, results = [], files = [], used = new Set();
+  const counter = {}, results = [], files = [], used = new Set(), usedBy = new Map();
+  const usedIn = (dir) => { if (!usedBy.has(dir)) usedBy.set(dir, new Set()); return usedBy.get(dir); };
   const kept = batchEnter();
   let cancelled = false;
   try {
@@ -347,7 +348,9 @@ async function batchRun(action, inputs, { out = { kind: 'zip' }, progress = null
         const outName = out.kind === 'next' ? `${base}${out.suffix || ' (processed)'}.pdf` : `${base}.pdf`;
         const write = [...(ctx.skipPdf ? [] : [{ name: outName, data: outBytes }]), ...ctx.extra];
         for (const f of write) {
-          f.name = out.kind === 'next' ? safeName(f.name) : await batchUnique(used, safeName(f.name), out.kind === 'folder' ? out.exists : null);
+          // beside each PDF: replaced only when the person chose Replace; otherwise a name not taken (per folder)
+          f.name = out.kind === 'next' ? (!out.exists || (out.replace && out.replace.has((folderOf(input.path) + safeName(f.name)).toLowerCase())) ? safeName(f.name) : await batchUnique(usedIn(folderOf(input.path)), safeName(f.name), (n) => out.exists(n, input)))
+            : await batchUnique(used, safeName(f.name), out.kind === 'folder' ? out.exists : null);
           if (out.write) await out.write(f.name, f.data, input); else files.push(f);
         }
         row.out = write.map((f) => f.name); row.pages = doc.pages.length; row.size = outBytes.length;
@@ -546,7 +549,20 @@ async function batchRunDialog(action) {
   if (choice.kind === 'folder' && outFolder) out = outFolder;
   else if (choice.kind === 'next' && batchCanNext(inputs)) {
     const suffix = String(choice.suffix || '').trim() ? choice.suffix : ' (processed)';
-    out = { kind: 'next', suffix, write: (name, data, input) => MAC_APP.core.invoke('write_binary_file', { path: input.path.replace(/[^/]+$/, '') + name, base64: bytesToB64(data) }) };
+    const at = (name, input) => folderOf(input.path) + name;
+    const exists = async (name, input) => { try { return (await MAC_APP.core.invoke('file_modified', { path: at(name, input) })) > 0; } catch { return false; } };
+    out = { kind: 'next', suffix, exists, write: (name, data, input) => MAC_APP.core.invoke('write_binary_file', { path: at(name, input), base64: bytesToB64(data) }) };
+    // Files that would be saved over (an earlier run's results): asked first, Replace or Keep both.
+    const taken = [], listed = new Set();
+    for (const input of inputs) { const n = safeName(`${batchBase(input.name)}${suffix}.pdf`); if (await exists(n, input)) { taken.push(n); listed.add(at(n, input).toLowerCase()); } }
+    if (taken.length) {
+      const list = taken.slice(0, 5).map((n) => `<li>${esc(n)}</li>`).join('') + (taken.length > 5 ? `<li>and ${taken.length - 5} more</li>` : '');
+      const a = await dialog(taken.length === 1 ? `Replace “${taken[0]}”?` : `Replace ${taken.length} files?`,
+        `<p>${taken.length === 1 ? 'A file with this name already exists' : 'Files with these names already exist'} beside the PDFs. Replace ${taken.length === 1 ? 'it' : 'them'} with the new results, or keep both, with a number added to the new name?</p><ul>${list}</ul>`,
+        [{ label: 'Cancel' }, { label: 'Keep both', value: 'keep' }, { label: 'Replace', value: 'replace', primary: true }]);
+      if (!a) return;
+      if (a === 'replace') out.replace = listed; // only the files named here: any other file there is kept (a number added)
+    }
   }
   return batchStart(action, inputs, out);
 }

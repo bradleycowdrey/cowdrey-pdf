@@ -3401,25 +3401,49 @@ function becameFile(name, link) {
   if (name) doc.name = String(name).replace(/\.pdf$/i, '');
   setTitle(); persist();
 }
+// Saving over a file that is there already asks first: Replace, Save as new file…, or Cancel. "Don't ask again for
+// this document" lasts while it is open. (A save dialog that asks itself, as the Mac's, Windows' and Chrome's do when
+// the name chosen is taken, isn't asked twice.) `own` is the document's own file (a path, a handle, an Android
+// address): "Don't ask again" holds for that file only. Resolves 'replace', 'new' or null.
+async function confirmReplace(name, where, own = null) {
+  const offerNew = !!own;
+  if (own && doc && doc.replaceOk === own) return 'replace';
+  let again = false;
+  const v = await dialog(`Replace “${name}”?`,
+    `<p>A file named “${esc(name)}” already exists${where ? ` in “${esc(where)}”` : ''}. Saving replaces it with this version of the document.</p>
+    ${offerNew ? '<label class="check"><input type="checkbox" id="replaceOk"> Don’t ask again for this document</label>' : ''}`,
+    [{ label: 'Cancel' }, ...(offerNew ? [{ label: 'Save as new file…', value: 'new' }] : []), { label: 'Replace', value: 'replace', primary: true, focus: true }],
+    (d) => { const c = $('#replaceOk', d); if (c) c.onchange = () => { again = c.checked; }; });
+  if (v === 'replace' && again && doc && own) doc.replaceOk = own;
+  return v || null;
+}
+const folderName = (p) => fileBase(folderOf(p || '').replace(/[\\/]+$/, ''));
 // Saves in the apps: over the document's file on the Mac, Windows and Android after checking nobody else changed it
-// since; Android's save dialog; the share sheet on the iPhone and iPad.
+// since, and asking before it is replaced; Android's save dialog; the share sheet on the iPhone and iPad.
 async function nativeSave(bytes, mode) {
   mode = saveMode(mode);
   const copy = mode === 'copy', name = doc.name + (copy ? ' (copy)' : '') + '.pdf';
   if (MAC_APP) {
     let target = mode === 'save' && doc.path;
-    if (target && doc.mtime) {
+    if (target) {
       const now = await fileTime(target);
-      if (now && now !== doc.mtime) {
-        const a = await dialog('This file changed', `<p>${esc(fileBase(target))} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
+      let a = null;
+      if (now && doc.mtime && now !== doc.mtime) {
+        a = await dialog('This file changed', `<p>${esc(fileBase(target))} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
         if (!a) return false;
-        if (a === 'new') target = null;
+      } else if (now) { // the file is there: replacing it is asked first
+        a = await confirmReplace(fileBase(target), folderName(target), target);
+        if (!a) return false;
       }
+      if (a === 'new') target = null;
     }
     // Save As starts in the folder of the document's file, with its name; a copy, beside it.
-    if (!target) target = await MAC_APP.dialog.save({ defaultPath: folderOf(doc.path) + safeName(name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
-    if (!target) return false;
-    if (!/\.pdf$/i.test(target)) target += '.pdf';
+    if (!target) {
+      target = await MAC_APP.dialog.save({ defaultPath: folderOf(doc.path) + safeName(name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+      if (!target) return false;
+      // The save dialog asked about the name it was given; with .pdf added here, the file may be another one.
+      if (!/\.pdf$/i.test(target)) { target += '.pdf'; if ((await fileTime(target)) && !(await confirmReplace(fileBase(target), folderName(target)))) return false; }
+    }
     await MAC_APP.core.invoke('write_binary_file', { path: target, base64: bytesToB64(bytes) });
     if (!copy) becameFile(fileBase(target), { path: target, mtime: await fileTime(target), handle: null });
     toast(`Saved ${fileBase(target)}`);
@@ -3428,7 +3452,13 @@ async function nativeSave(bytes, mode) {
   // Android: the save dialog, then saving again goes to the same file (until it can't be written any more).
   if (ANDROID_APP) {
     let r = null;
-    if (mode === 'save' && doc.saUri) {
+    let over = mode === 'save' && doc.saUri; // (the document keeps its file until another is chosen)
+    if (over) {
+      const a = await confirmReplace(safeName(name), '', over);
+      if (!a) return false;
+      if (a === 'new') over = null;
+    }
+    if (over) {
       try { r = await androidCall('writeTo', { uri: doc.saUri, path: await writeOutgoing(bytes, name) }); }
       catch (e) { console.warn(e); r = null; doc.saUri = null; }
     }
@@ -3459,14 +3489,14 @@ async function webSaveOver(bytes) {
   const h = doc.handle;
   try {
     if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && h.requestPermission && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return 'denied';
-    if (doc.mtime) {
-      const now = await h.getFile().then((f) => f.lastModified, () => 0);
-      if (now && now !== doc.mtime) {
-        const a = await dialog('This file changed', `<p>${esc(h.name)} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
-        if (!a) return 'cancel';
-        if (a === 'new') return 'denied';
-      }
-    }
+    const now = await h.getFile().then((f) => f.lastModified, () => 0);
+    let a = null;
+    if (now && doc.mtime && now !== doc.mtime) {
+      a = await dialog('This file changed', `<p>${esc(h.name)} was changed by another app after you opened it here. Replacing it loses those changes.</p>`, [{ label: 'Cancel' }, { label: 'Save as new file…', value: 'new' }, { label: 'Replace', value: 'replace', danger: true }]);
+    } else if (now) a = await confirmReplace(h.name, '', h); // the file is there: replacing it is asked first
+    else a = 'replace'; // (gone: written anew)
+    if (!a) return 'cancel';
+    if (a === 'new') return 'denied';
     await webWrite(h, bytes);
     doc.mtime = await h.getFile().then((f) => f.lastModified, () => 0);
     return 'ok';
@@ -4184,6 +4214,11 @@ async function renameDocument() {
   } else if (doc.handle) {
     let done = false;
     if (typeof doc.handle.move === 'function') {
+      // The browser renames the file where it is, but can't look at the folder first: a file there with the new name
+      // would be replaced, so that is said before.
+      const go = await dialog(`Rename “${doc.handle.name}”?`, `<p>It becomes “${esc(name)}.pdf” in the same folder. Your browser can’t check that folder first: <b>if a file named “${esc(name)}.pdf” is already there, it will be replaced.</b></p>`,
+        [{ label: 'Cancel' }, { label: 'Rename', value: 'go', primary: true, focus: true }]);
+      if (go !== 'go') return false;
       try {
         if (doc.handle.requestPermission && (await doc.handle.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('not allowed');
         await doc.handle.move(name + '.pdf'); done = true;
@@ -4277,7 +4312,7 @@ let dialogChain = Promise.resolve();
 function dialog(...args) { const p = dialogChain.then(() => showDialog(...args)); dialogChain = p.catch(() => {}); return p; }
 function showDialog(title, body, actions, setup) {
   const dlg = $('#dialog');
-  dlg.innerHTML = `<div class="dlg-head"><h2 id="dlgTitle">${esc(title)}</h2><button class="icon-btn" type="button" data-x aria-label="Close">${ic('x')}</button></div><div class="dlg-body">${body}</div><div class="dlg-foot">${actions.map((a, k) => `<button type="button" class="btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}" data-a="${k}">${esc(a.label)}</button>`).join('')}</div>`;
+  dlg.innerHTML = `<div class="dlg-head"><h2 id="dlgTitle">${esc(title)}</h2><button class="icon-btn" type="button" data-x aria-label="Close">${ic('x')}</button></div><div class="dlg-body">${body}</div><div class="dlg-foot">${actions.map((a, k) => `<button type="button" class="btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}" data-a="${k}"${a.focus ? ' autofocus' : ''}>${esc(a.label)}</button>`).join('')}</div>`;
   icons();
   if (setup) setup(dlg);
   return new Promise((res) => {
@@ -4299,7 +4334,7 @@ function showDialog(title, body, actions, setup) {
     // (and not one that is hidden: focus() on it does nothing, so the browser's own pick, the close button, would stay)
     const shown = (f) => f.getClientRects().length && !f.closest('[hidden]');
     const fine = matchMedia('(pointer: fine)').matches, texty = $$(`.dlg-body :is(${DLG_TEXTY})`, dlg).find((f) => { const l = f.closest('label'); return shown(f) && !(l && $('input[type="radio"]:not(:checked)', l)); });
-    const first = $('.dlg-body [autofocus]', dlg) || (fine && texty) || $$('.dlg-body :is(input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]))', dlg).find(shown) || $('.dlg-body [role="tab"][aria-selected="true"]', dlg) || $('.dlg-foot .btn.primary:not([disabled])', dlg) || $('.dlg-foot .btn:not(.danger)', dlg);
+    const first = $('.dlg-body [autofocus]', dlg) || $('.dlg-foot [autofocus]', dlg) || (fine && texty) || $$('.dlg-body :is(input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]))', dlg).find(shown) || $('.dlg-body [role="tab"][aria-selected="true"]', dlg) || $('.dlg-foot .btn.primary:not([disabled])', dlg) || $('.dlg-foot .btn:not(.danger)', dlg);
     if (first && (document.activeElement === $('[data-x]', dlg) || !dlg.contains(document.activeElement))) { first.focus(); if (fine && first === texty && first.select) first.select(); }
     if (document.activeElement === $('[data-x]', dlg)) { const b = $('.dlg-foot .btn.primary:not([disabled])', dlg) || $('.dlg-foot .btn', dlg); if (b) b.focus(); }
     // Enter in a one-line field presses the main button (fields with their own Enter, like lists, say so first).

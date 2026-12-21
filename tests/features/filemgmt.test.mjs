@@ -5,6 +5,7 @@
 export default async (h) => {
   const { test, eq, ok, open, openPdf, path, fs, root, require, macApp, calls, answer, waitPages } = h;
   const run = (p, id) => p.evaluate((i) => window.__cowdreyPdf.run(i), id);
+  const start = (p, id) => p.evaluate((i) => { window.__cowdreyPdf.run(i); }, id); // without waiting for its questions
   const docOf = (p) => p.evaluate(() => { const d = window.__cowdreyPdf.doc; return d && { id: d.id, name: d.name, dirty: !!d.dirty, path: d.path || null, handle: d.handle ? d.handle.name : null, pages: d.pages.length, marks: Object.values(d.marks).flat().length }; });
   const recent = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open('cowdrey.pdf', 1); r.onsuccess = () => { const q = r.result.transaction('docs').objectStore('docs').getAll(); q.onsuccess = () => res(q.result.map((d) => ({ id: d.id, name: d.name, dirty: !!d.dirty, marks: Object.values(d.marks || {}).flat().length, pages: d.pages.length }))); }; }));
   const sample = fs.readFileSync(path.join(root, 'tests/fixtures/sample.pdf')).toString('base64');
@@ -26,13 +27,21 @@ export default async (h) => {
   };
   const openHandle = (p, name, o) => p.evaluate(async ([b, n, o2]) => { const bin = atob(b); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); window.__h = window.__fakeHandle(n, u, o2); return window.__cowdreyPdf.openBytes(u, n, window.__h); }, [sample, name, o || {}]);
 
-  await test('files: Save writes back to the file it was opened from, with no dialog; the title loses its * once saved', async () => {
+  // The question before a file is saved over: Replace (the main button), Save as new file…, Cancel.
+  const replaceAsked = async (p, name) => { await p.waitForSelector('#dialog[open]'); eq(await p.textContent('#dialog h2'), `Replace “${name}”?`); };
+  const replace = async (p, name) => { await replaceAsked(p, name); await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(500); };
+
+  await test('files: Save writes back to the file it was opened from, after asking to replace it; the title loses its * once saved', async () => {
     const p = await open({ init: fakeHandles }); await openHandle(p, 'Budget.pdf'); await waitPages(p);
     eq(await p.title(), 'Budget · Cowdrey.PDF');
     await edit(p);
     eq(await p.title(), '*Budget · Cowdrey.PDF', 'edited mark in the window title');
     ok(/Save to update the file|Edited/.test(await p.textContent('#saveState')), 'edited state shown');
-    await p.keyboard.press('Control+s'); await p.waitForTimeout(800);
+    await p.keyboard.press('Control+s'); await replaceAsked(p, 'Budget.pdf');
+    eq(await p.evaluate(() => window.__writes.length), 0, 'nothing written before the answer');
+    ok(/already exists/.test(await p.textContent('#dialog .dlg-body')), 'says the file is there');
+    eq(await p.$$eval('#dialog .dlg-foot button', (b) => b.map((x) => x.textContent)), ['Cancel', 'Save as new file…', 'Replace']);
+    await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(800);
     eq(await p.evaluate(() => [window.__picks, window.__writes.length, window.__writes[0][0]]), [0, 1, 'Budget.pdf']);
     eq((await docOf(p)).dirty, false); eq(await p.title(), 'Budget · Cowdrey.PDF');
     ok(/Saved/.test(await p.textContent('#saveState')), 'Saved shown');
@@ -48,8 +57,8 @@ export default async (h) => {
     eq([d.name, d.handle, d.dirty], ['Budget final', 'Budget final.pdf', false]);
     eq(await p.textContent('#docTitle'), 'Budget final'); eq(await p.title(), 'Budget final · Cowdrey.PDF');
     eq(await p.evaluate(() => window.__pickedWith.suggestedName), 'Budget.pdf', 'suggests the current name');
-    await edit(p); await p.keyboard.press('Control+s'); await p.waitForTimeout(800);
-    eq(await p.evaluate(() => [window.__picks, window.__writes.map((w) => w[0])]), [1, ['Budget final.pdf', 'Budget final.pdf']], 'second Save goes to the new file, no dialog');
+    await edit(p); await p.keyboard.press('Control+s'); await replace(p, 'Budget final.pdf');
+    eq(await p.evaluate(() => [window.__picks, window.__writes.map((w) => w[0])]), [1, ['Budget final.pdf', 'Budget final.pdf']], 'second Save goes to the new file, no save dialog');
     await p.waitForTimeout(400);
     eq((await recent(p)).map((r) => r.name), ['Budget final'], 'Recent follows it');
     eq(p.errors, []); await p.ctx.close();
@@ -179,7 +188,15 @@ export default async (h) => {
 
   await test('files: Rename renames the file itself where the browser can (Chrome); otherwise the next Save asks where', async () => {
     const p = await open({ init: fakeHandles }); await openHandle(p, 'Draft.pdf', { move: true }); await waitPages(p);
-    await run(p, 'renameDoc'); await p.waitForSelector('#dialog[open] #dlgInput'); await p.fill('#dlgInput', 'Final'); await p.click('#dialog .btn.primary'); await p.waitForTimeout(400);
+    await run(p, 'renameDoc'); await p.waitForSelector('#dialog[open] #dlgInput'); await p.fill('#dlgInput', 'Final'); await p.click('#dialog .btn.primary');
+    // the browser can't look in the folder first: a file named Final.pdf there would be replaced, and that is said
+    await p.waitForFunction(() => /Rename “Draft\.pdf”\?/.test((document.querySelector('#dialog[open] h2') || {}).textContent || ''));
+    ok(/already there, it will be replaced/.test(await p.textContent('#dialog .dlg-body')), await p.textContent('#dialog .dlg-body'));
+    await p.click('#dialog .dlg-foot button:has-text("Cancel")'); await p.waitForTimeout(300);
+    eq([await p.evaluate(() => window.__writes), (await docOf(p)).name], [[], 'Draft'], 'Cancel: not renamed');
+    await run(p, 'renameDoc'); await p.waitForSelector('#dialog[open] #dlgInput'); await p.fill('#dlgInput', 'Final'); await p.click('#dialog .btn.primary');
+    await p.waitForFunction(() => /Rename “Draft\.pdf”\?/.test((document.querySelector('#dialog[open] h2') || {}).textContent || ''));
+    await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => window.__writes), [['move', 'Draft.pdf', 'Final.pdf']]);
     eq([(await docOf(p)).handle, (await docOf(p)).dirty], ['Final.pdf', false]);
     await p.ctx.close();
@@ -227,8 +244,8 @@ export default async (h) => {
     eq((await calls(p, /dialog.save/))[0][1].defaultPath, '/Users/me/Docs/Plan.pdf', 'starts beside the file, with its name');
     const d = await docOf(p);
     eq([d.path, d.name, d.dirty], ['/Users/me/Docs/Plan v2.pdf', 'Plan v2', false], '.pdf added; the document is the new file');
-    await edit(p); await run(p, 'save'); await p.waitForTimeout(600);
-    eq((await calls(p, /dialog.save/)).length, 1, 'no second dialog');
+    await edit(p); await start(p, 'save'); await replace(p, 'Plan v2.pdf');
+    eq((await calls(p, /dialog.save/)).length, 1, 'no second save dialog');
     eq((await calls(p, /write_binary_file/)).map(([, a]) => a.path), ['/Users/me/Docs/Plan v2.pdf', '/Users/me/Docs/Plan v2.pdf']);
     eq(p.errors, []); await p.ctx.close();
   });
@@ -257,7 +274,9 @@ export default async (h) => {
     eq((await calls(p, /set_menu/)).length, 0, 'no system menu bar: the app\'s own menus');
     ok(await p.$eval('.menubar', (e) => getComputedStyle(e).display !== 'none') || true, 'menus in the window');
     eq((await docOf(p)).name, 'Invoice');
-    await edit(p); await p.keyboard.press('Control+s'); await p.waitForTimeout(600);
+    await edit(p); await p.keyboard.press('Control+s'); await replaceAsked(p, 'Invoice.pdf');
+    ok(/in “Documents”/.test(await p.textContent('#dialog .dlg-body')), 'names the folder');
+    await replace(p, 'Invoice.pdf');
     eq((await calls(p, /write_binary_file/)).map(([, a]) => a.path), ['C:\\Users\\me\\Documents\\Invoice.pdf']);
     await p.evaluate(() => { window.__TAURI__.dialog.save = async (a) => { window.__calls.push(['dialog.save', a]); return 'C:\\Users\\me\\Documents\\Invoice paid.pdf'; }; });
     await p.keyboard.press('F12'); await p.waitForTimeout(600);
@@ -266,6 +285,78 @@ export default async (h) => {
     await run(p, 'renameDoc'); await p.waitForSelector('#dialog[open] #dlgInput'); await p.fill('#dlgInput', 'Invoice 2026'); await p.click('#dialog .btn.primary'); await p.waitForTimeout(400);
     eq((await calls(p, /rename_file/)).map(([, a]) => a.to), ['C:\\Users\\me\\Documents\\Invoice 2026.pdf']);
     await p.keyboard.press('Control+n'); await p.waitForSelector('#dialog[open]'); ok(/blank/i.test(await p.textContent('#dialog h2')), 'New blank PDF');
+    eq(p.errors, []); await p.ctx.close();
+  });
+
+  await test('files: replacing a file is asked first: Cancel writes nothing; Save as new file… asks where; Don\'t ask again lasts for that document', async () => {
+    const p = await open({ init: fakeHandles }); await openHandle(p, 'Budget.pdf'); await waitPages(p);
+    await edit(p);
+    await p.keyboard.press('Control+s'); await replaceAsked(p, 'Budget.pdf');
+    await p.click('#dialog .dlg-foot button:has-text("Cancel")'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => [window.__picks, window.__writes.length]), [0, 0], 'Cancel: nothing written');
+    eq((await docOf(p)).dirty, true, 'still edited');
+    // Escape is Cancel too
+    await p.keyboard.press('Control+s'); await replaceAsked(p, 'Budget.pdf'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    eq(await p.evaluate(() => window.__writes.length), 0, 'Escape: nothing written');
+    // Save as new file…: the save dialog, and the document becomes that file
+    await p.evaluate(() => { window.__pickName = 'Budget v2.pdf'; });
+    await p.keyboard.press('Control+s'); await replaceAsked(p, 'Budget.pdf');
+    await p.click('#dialog .dlg-foot button:has-text("Save as new file")'); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => [window.__picks, window.__writes.map((w) => w[0])]), [1, ['Budget v2.pdf']]);
+    eq([(await docOf(p)).name, (await docOf(p)).dirty], ['Budget v2', false]);
+    // Don't ask again for this document
+    await edit(p); await p.keyboard.press('Control+s'); await replaceAsked(p, 'Budget v2.pdf');
+    eq(await p.evaluate(() => document.activeElement.textContent), 'Replace', 'Replace has the focus: Enter replaces'); await p.check('#replaceOk'); await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(600);
+    await edit(p); await p.keyboard.press('Control+s'); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => document.querySelector('#dialog').open), false, 'not asked again');
+    eq(await p.evaluate(() => window.__writes.map((w) => w[0])), ['Budget v2.pdf', 'Budget v2.pdf', 'Budget v2.pdf']);
+    // another document is asked about
+    await openHandle(p, 'Other.pdf'); await waitPages(p); await edit(p);
+    await p.keyboard.press('Control+s'); await replaceAsked(p, 'Other.pdf');
+    await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(600);
+    eq(p.errors, []); await p.ctx.close();
+  });
+
+  await test('files: Close with Save on a document with a file: the question about the changes, then the one about replacing the file', async () => {
+    const p = await open({ init: fakeHandles }); await openHandle(p, 'Budget.pdf'); await waitPages(p);
+    await edit(p);
+    await start(p, 'closeDoc'); await p.waitForSelector('#dialog[open]');
+    ok(/save the changes/i.test(await p.textContent('#dialog')), 'asks about the changes');
+    await p.click('#dialog .dlg-foot .btn.primary'); // Save
+    await replace(p, 'Budget.pdf');
+    eq(await p.evaluate(() => window.__writes.map((w) => w[0])), ['Budget.pdf']);
+    await p.waitForTimeout(400);
+    eq(await docOf(p), null, 'closed');
+    eq(p.errors, []); await p.ctx.close();
+  });
+
+  await test('Mac app: Save over the file asks first, naming its folder; Cancel writes nothing; a name typed without .pdf that is taken is asked about', async () => {
+    const p = await open({ init: macApp({ files: [{ name: 'Plan.pdf', path: '/Users/me/Docs/Plan.pdf', content: sample }], disk: ['/Users/me/Docs/Old.pdf'] }) });
+    await waitPages(p); await p.waitForTimeout(400);
+    await edit(p); await start(p, 'save'); await replaceAsked(p, 'Plan.pdf');
+    ok(/in “Docs”/.test(await p.textContent('#dialog .dlg-body')), await p.textContent('#dialog .dlg-body'));
+    await p.click('#dialog .dlg-foot button:has-text("Cancel")'); await p.waitForTimeout(400);
+    eq((await calls(p, /write_binary_file/)).length, 0, 'Cancel: nothing written');
+    // Don't ask again: for Plan.pdf only
+    await start(p, 'save'); await replaceAsked(p, 'Plan.pdf'); await p.check('#replaceOk'); await p.click('#dialog .dlg-foot .btn.primary'); await p.waitForTimeout(500);
+    await edit(p); await start(p, 'save'); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => document.querySelector('#dialog').open), false, 'not asked again for Plan.pdf');
+    eq((await calls(p, /write_binary_file/)).map(([, a]) => a.path), ['/Users/me/Docs/Plan.pdf', '/Users/me/Docs/Plan.pdf']);
+    // Save As: the Save panel asks about the name it was given; "Old" became Old.pdf here, which is there (asked
+    // even after Don't ask again, which was for another file)
+    await p.evaluate(() => { window.__TAURI__.dialog.save = async (a) => { window.__calls.push(['dialog.save', a]); return '/Users/me/Docs/Old'; }; });
+    await start(p, 'saveAs'); await replaceAsked(p, 'Old.pdf');
+    eq(await p.$$eval('#dialog .dlg-foot button', (b) => b.map((x) => x.textContent)), ['Cancel', 'Replace'], 'no second save dialog offered');
+    await p.click('#dialog .dlg-foot button:has-text("Cancel")'); await p.waitForTimeout(400);
+    eq((await calls(p, /write_binary_file/)).length, 2, 'Cancel: nothing more written');
+    eq((await docOf(p)).path, '/Users/me/Docs/Plan.pdf', 'still its own file');
+    await start(p, 'saveAs'); await replace(p, 'Old.pdf');
+    eq((await calls(p, /write_binary_file/)).map(([, a]) => a.path).slice(2), ['/Users/me/Docs/Old.pdf']);
+    // a new name: the Save panel's own question was enough
+    await p.evaluate(() => { window.__TAURI__.dialog.save = async () => '/Users/me/Docs/Brand new.pdf'; });
+    await edit(p); await run(p, 'saveCopy'); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => document.querySelector('#dialog').open), false, 'no question for a new file');
+    eq((await calls(p, /write_binary_file/)).map(([, a]) => a.path).slice(2), ['/Users/me/Docs/Old.pdf', '/Users/me/Docs/Brand new.pdf']);
     eq(p.errors, []); await p.ctx.close();
   });
 };

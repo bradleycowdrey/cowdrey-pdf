@@ -185,11 +185,14 @@ function macApp(opts = {}) {
   return [(o) => {
     window.__calls = []; window.__events = {}; window.__mtime = o.mtime || 1000;
     const pending = o.files || [];
+    // the disk: the files the app was opened with, and those it writes (file_modified is 0 for a file that isn't there)
+    window.__disk = new Set([...pending.map((f) => f.path), ...(o.disk || [])]);
     window.__TAURI__ = {
       core: { invoke: async (c, a) => {
         window.__calls.push([c, a]);
         if (c === 'take_opened_files') return pending.splice(0);
-        if (c === 'file_modified') return window.__mtime;
+        if (c === 'file_modified') return window.__disk.has(a.path) ? window.__mtime : 0;
+        if (c === 'write_binary_file') window.__disk.add(a.path);
         if (c === 'read_text_file') return { name: a.path.split('/').pop(), path: a.path, content: o.read };
         if (c === 'write_share_file') return '/tmp/' + a.name;
         return null;
