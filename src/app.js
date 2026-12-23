@@ -1,7 +1,7 @@
 // Cowdrey.PDF by Bradley Cowdrey (bradcowdrey.com). A PDF viewer and editor in the spirit of Cowdrey.MD.
 // Pages are shown with pdf.js (Apache 2.0; its legacy build, which also runs on older iPhones, iPads and Android web views) and saved with pdf-lib (MIT). Nothing leaves the device.
 'use strict';
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/legacy/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/legacy/build/pdf.worker.min.mjs';
 // @cantoo/pdf-lib: pdf-lib (MIT) with password-protected PDFs added, so they can be saved with or without their password.
@@ -299,6 +299,7 @@ function setTitle() {
   const name = doc ? doc.name : 'Cowdrey.PDF', t = $('#docTitle'), cut = name.slice(-11).search(/[ _-][^ _-]{2,}$/);
   const k = name.length <= 14 ? 0 : cut >= 0 ? 11 - cut : Math.min(8, Math.floor(name.length / 3)); // from the last word, when it is short
   t.innerHTML = `<span class="dt-a">${esc(name.slice(0, name.length - k))}</span>${k ? `<span class="dt-b">${esc(name.slice(-k))}</span>` : ''}`;
+  t.classList.toggle('app-name', !doc);
   t.title = name; windowTitle();
   fitTitle();
 }
@@ -4358,8 +4359,9 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); openExternal(a.href);
 });
 function about() {
-  dialog('About Cowdrey.PDF', `<div class="about"><img class="logo" src="__APP_ICON__" alt="" aria-hidden="true"><div><strong style="font-size:18px;color:var(--ink)">Cowdrey.PDF ${VERSION}</strong><br>by Bradley Cowdrey · <a href="https://bradcowdrey.com" target="_blank" rel="noopener">bradcowdrey.com</a></div></div>
+  dialog('About Cowdrey.PDF', `<div class="about"><span class="brandmark big"><img class="logo" src="__APP_ICON__" alt="" aria-hidden="true"><span class="tm" aria-hidden="true">™</span></span><div><strong style="font-size:18px;color:var(--ink)">Cowdrey.PDF™ ${VERSION}</strong><br>by Bradley Cowdrey · <a href="https://bradcowdrey.com" target="_blank" rel="noopener">bradcowdrey.com</a></div></div>
   <p>A PDF viewer and editor in the spirit of Cowdrey.MD: read, mark up, sign, fill forms, and rearrange pages. Your PDFs stay on this device.</p>
+  <p style="font-size:12px">Cowdrey.PDF™ and its logo are trademarks of Bradley Cowdrey.</p>
   <p style="font-size:12px">Built with pdf.js (Apache 2.0), pdf-lib (MIT) and Lucide (ISC). <a href="${LEGAL_URL}" target="_blank" rel="noopener">Terms of Use and Privacy</a></p>`, [{ label: 'Close', primary: true }]);
 }
 

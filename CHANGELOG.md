@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Every platform shares one version number.
 
+## 2.2.2 — the trademark sign
+
+- **Cowdrey.PDF™.** A small ™ now sits beside the logo in the title bar, on the start screen and in About, and after the app's name in the title bar when no PDF is open. About adds "Cowdrey.PDF™ and its logo are trademarks of Bradley Cowdrey." Your documents' names and the window title are unchanged.
+
 ## 2.2.1 — asks before a file is replaced
 
 - **Save asks before it replaces a file.** Saving over the PDF's own file (Save, and Save in Close and Quit) first asks "Replace “Report.pdf”?", naming its folder, with **Replace**, **Save as new file…** and **Cancel**. "Don't ask again for this document" skips the question for that file while the document is open. On the Mac, in Windows, on Android and in the browser (Chrome and Edge). Save As and Save a Copy already ask in the system's own save dialog when the name is taken; in the desktop apps, a name typed without .pdf that turns out to be taken is now asked about too.

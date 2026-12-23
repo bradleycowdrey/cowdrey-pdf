@@ -40,6 +40,11 @@ button { font: inherit; color: inherit; }
 /* title bar and menus */
 .titlebar { display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)); }
 .logo { width: 32px; height: 32px; border-radius: 22.5%; flex: none; display: block; }
+/* The trademark sign beside the app's logo, and after its name where the name stands alone. */
+.brandmark { position: relative; display: block; flex: none; }
+.brandmark .tm { position: absolute; left: 100%; top: -2px; margin-left: 1px; font-size: 9px; font-weight: 600; line-height: 1; color: var(--ink-3); user-select: none; pointer-events: none; }
+.brandmark.big .tm { font-size: 12px; margin-left: 2px; }
+.doc-title.app-name::after { content: '\2122'; flex: none; align-self: flex-start; font-size: 10px; font-weight: 600; line-height: 1; margin: 2px 0 0 1px; color: var(--ink-3); }
 .tb-main { min-width: 0; flex: 1; }
 .tb-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .doc-title { display: flex; min-width: 0; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; white-space: pre; overflow: hidden; }
@@ -490,9 +495,9 @@ dialog::backdrop { background: rgba(18, 12, 15, .35); backdrop-filter: blur(6px)
 
 <div class="app" id="app" data-sidebar="on" data-tool="select">
   <header class="titlebar">
-    <img class="logo" src="__APP_ICON__" alt="" aria-hidden="true">
+    <span class="brandmark"><img class="logo" src="__APP_ICON__" alt="" aria-hidden="true"><span class="tm" aria-hidden="true">™</span></span>
     <div class="tb-main">
-      <div class="tb-row"><h1 class="doc-title" id="docTitle">Cowdrey.PDF</h1><span class="save-state" id="saveState"></span></div>
+      <div class="tb-row"><h1 class="doc-title app-name" id="docTitle">Cowdrey.PDF</h1><span class="save-state" id="saveState"></span></div>
       <nav class="menubar" id="menubar" aria-label="Menus"></nav>
     </div>
     <div class="tb-actions">
@@ -542,7 +547,7 @@ dialog::backdrop { background: rgba(18, 12, 15, .35); backdrop-filter: blur(6px)
       <div class="pages" id="pages"></div>
       <div class="drop" id="drop">
         <div class="card">
-          <img class="logo" src="__APP_ICON__" alt="" aria-hidden="true" style="width:64px;height:64px;border-radius:22.5%">
+          <span class="brandmark big"><img class="logo" src="__APP_ICON__" alt="" aria-hidden="true" style="width:64px;height:64px;border-radius:22.5%"><span class="tm" aria-hidden="true">™</span></span>
           <h2>Open a PDF</h2>
           <p>Drop a PDF here, or open one from your device. It stays on this device.</p>
           <button class="btn primary" type="button" data-cmd="open"><i data-lucide="folder-open"></i><span>Open a PDF</span></button>
