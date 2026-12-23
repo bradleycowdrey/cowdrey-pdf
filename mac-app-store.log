@@ -1,0 +1,182 @@
+Cowdrey.PDF 2.2.2 build 30.1
+Xcode 26.6
+Build version 17F113
+macOS SDK 26.5
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+desktop/dist ready (36 libraries: lucide/dist/umd/lucide.min.js, pdfjs-dist/legacy/build/pdf.min.mjs, pdfjs-dist/legacy/build/pdf.worker.min.mjs, @cantoo/pdf-lib/dist/pdf-lib.esm.min.js, @pdf-lib/fontkit/dist/fontkit.umd.min.js, regenerator-runtime/runtime.js, @expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf, @expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf, @expo-google-fonts/noto-sans/400Regular_Italic/NotoSans_400Regular_Italic.ttf, @expo-google-fonts/noto-sans/700Bold_Italic/NotoSans_700Bold_Italic.ttf, @expo-google-fonts/noto-serif/400Regular/NotoSerif_400Regular.ttf, @expo-google-fonts/noto-serif/700Bold/NotoSerif_700Bold.ttf, @expo-google-fonts/noto-serif/400Regular_Italic/NotoSerif_400Regular_Italic.ttf, @expo-google-fonts/noto-serif/700Bold_Italic/NotoSerif_700Bold_Italic.ttf, @expo-google-fonts/noto-sans-mono/400Regular/NotoSansMono_400Regular.ttf, @expo-google-fonts/noto-sans-mono/700Bold/NotoSansMono_700Bold.ttf, @expo-google-fonts/noto-sans-symbols/400Regular/NotoSansSymbols_400Regular.ttf, @expo-google-fonts/noto-sans-symbols-2/400Regular/NotoSansSymbols2_400Regular.ttf, pvutils/build/utils.es.js, pvtsutils/build/index.es.js, asn1js/build/index.es.js, pkijs/build/index.es.js, node-forge/dist/forge.min.js, fflate/esm/browser.js, @expo-google-fonts/arimo/400Regular/Arimo_400Regular.ttf, @expo-google-fonts/arimo/700Bold/Arimo_700Bold.ttf, @expo-google-fonts/arimo/400Regular_Italic/Arimo_400Regular_Italic.ttf, @expo-google-fonts/arimo/700Bold_Italic/Arimo_700Bold_Italic.ttf, @expo-google-fonts/tinos/400Regular/Tinos_400Regular.ttf, @expo-google-fonts/tinos/700Bold/Tinos_700Bold.ttf, @expo-google-fonts/tinos/400Regular_Italic/Tinos_400Regular_Italic.ttf, @expo-google-fonts/tinos/700Bold_Italic/Tinos_700Bold_Italic.ttf, @expo-google-fonts/cousine/400Regular/Cousine_400Regular.ttf, @expo-google-fonts/cousine/700Bold/Cousine_700Bold.ttf, @expo-google-fonts/cousine/400Regular_Italic/Cousine_400Regular_Italic.ttf, @expo-google-fonts/cousine/700Bold_Italic/Cousine_700Bold_Italic.ttf)
+[1m[92m    Checking[0m tauri-plugin-opener v2.7.2
+[1m[92m    Checking[0m tauri-plugin-dialog v2.8.3
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 41s
+/Users/runner/work/cowdrey-pdf/cowdrey-pdf/.github/scripts/mac_app_store.py:206: UserWarning: Attribute's length must be >= 1 and <= 64, but it was 65
+  cn = cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
+App: Cowdrey.PDF Editor (6834950576), bundle com.bradcowdrey.cowdreypdf, version 2.2.2
+macOS versions in App Store Connect: 2.2.1 (READY_FOR_SALE), 2.1.0 (READY_FOR_SALE), 0.3.2 (READY_FOR_SALE)
+Bundle ID com.bradcowdrey.cowdreypdf: platform UNIVERSAL
+Revoked the previous run's certificate (…5Y93).
+Revoked the previous run's certificate (…MZ55).
+Deleted the old profile Cowdrey.PDF Mac App Store CI 27
+  DISTRIBUTION: Apple Distribution: Bradley Cowdrey / Bradley Cowdrey, expires 2027-10-26T20:39:03.000+00:00 (…RHC9)
+  DISTRIBUTION: Apple Distribution: Bradley Cowdrey / Bradley Cowdrey, expires 2027-12-22T01:42:00.000+00:00 (…52NB)
+  MAC_INSTALLER_DISTRIBUTION: Mac Installer Distribution: Bradley Cowdrey / Bradley Cowdrey, expires 2027-12-22T01:42:01.000+00:00 (…KDNB)
+Certificates on the account now: DEVELOPER_ID_APPLICATION x1, DEVELOPER_ID_APPLICATION_G2 x1, DISTRIBUTION x2, MAC_INSTALLER_DISTRIBUTION x1
+New MAC_APP_DISTRIBUTION certificate: 3rd Party Mac Developer Application: Bradley Cowdrey (2XV97FZ86G), expires 2027-12-23T20:08:09.000+00:00 (…C7BG)
+New MAC_INSTALLER_DISTRIBUTION certificate: 3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G), expires 2027-12-23T20:08:09.000+00:00 (…94T4)
+Profile: Cowdrey.PDF Mac App Store CI 30 (ACTIVE, expires 2027-12-23T20:08:09.000+00:00)
+Signing identities:
+  1) 07063A620CBB0E1FF022A64E2DFB9138E91C20C3 "3rd Party Mac Developer Application: Bradley Cowdrey (2XV97FZ86G)"
+  2) 2DE9FA4841060909BDCB1B19CA8B601C3BB56D63 "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)"
+     2 valid identities found
+  2) 2DE9FA4841060909BDCB1B19CA8B601C3BB56D63 "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)"
+        Info Looking up installed tauri packages to check mismatched versions...
+[1m[92m   Compiling[0m objc2-exception-helper v0.1.1
+[1m[92m   Compiling[0m objc2 v0.6.5
+[1m[92m   Compiling[0m ring v0.17.14
+[1m[92m   Compiling[0m objc2-foundation v0.3.2
+[1m[92m   Compiling[0m wry v0.57.0
+[1m[92m   Compiling[0m block2 v0.6.2
+[1m[92m   Compiling[0m tauri-plugin-sharekit v0.3.1 (/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/plugins/sharekit)
+[1m[92m   Compiling[0m cowdrey-pdf v2.2.2 (/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri)
+[1m[92m   Compiling[0m dispatch2 v0.3.1
+[1m[92m   Compiling[0m objc2-core-foundation v0.3.2
+[1m[92m   Compiling[0m rustls v0.23.46
+[1m[92m   Compiling[0m rustls-webpki v0.103.15
+[1m[92m   Compiling[0m objc2-core-graphics v0.3.2
+[1m[92m   Compiling[0m objc2-core-video v0.3.2
+[1m[92m   Compiling[0m objc2-core-text v0.3.2
+[1m[92m   Compiling[0m tokio-rustls v0.26.6
+[1m[92m   Compiling[0m hyper-rustls v0.27.10
+[1m[92m   Compiling[0m rustls-platform-verifier v0.7.1
+[1m[92m   Compiling[0m reqwest v0.13.5
+[1m[92m   Compiling[0m objc2-cloud-kit v0.3.2
+[1m[92m   Compiling[0m objc2-core-image v0.3.2
+[1m[92m   Compiling[0m objc2-quartz-core v0.3.2
+[1m[92m   Compiling[0m objc2-core-data v0.3.2
+[1m[92m   Compiling[0m objc2-app-kit v0.3.2
+[1m[92m   Compiling[0m objc2-web-kit v0.3.2
+[1m[92m   Compiling[0m tao v0.37.1
+[1m[92m   Compiling[0m tauri-runtime v2.12.2
+[1m[92m   Compiling[0m window-vibrancy v0.8.1
+[1m[92m   Compiling[0m tauri-runtime-wry v2.12.2
+[1m[92m   Compiling[0m muda v0.20.0
+[1m[92m   Compiling[0m rfd v0.16.0
+[1m[92m   Compiling[0m tauri v2.12.4
+[1m[92m   Compiling[0m tauri-plugin-fs v2.7.1
+[1m[92m   Compiling[0m tauri-plugin-dialog v2.8.3
+[1m[92m   Compiling[0m tauri-plugin-opener v2.7.2
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 4m 12s
+[1m[92m   Compiling[0m wry v0.57.0
+[1m[92m   Compiling[0m tauri-plugin-sharekit v0.3.1 (/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/plugins/sharekit)
+[1m[92m   Compiling[0m cowdrey-pdf v2.2.2 (/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri)
+[1m[92m   Compiling[0m tauri-runtime-wry v2.12.2
+[1m[92m   Compiling[0m tauri v2.12.4
+[1m[92m   Compiling[0m tauri-plugin-fs v2.7.1
+[1m[92m   Compiling[0m tauri-plugin-opener v2.7.2
+[1m[92m   Compiling[0m tauri-plugin-dialog v2.8.3
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 2m 42s
+       Built application at: /Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/target/universal-apple-darwin/release/cowdrey-pdf
+    Bundling Cowdrey.PDF.app (/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app)
+    Finished 1 bundle at:
+        /Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app (38.12 MiB)
+
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app: replacing existing signature
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app: valid on disk
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app: satisfies its Designated Requirement
+Entitlements:
+Executable=/Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app/Contents/MacOS/cowdrey-pdf
+[Dict]
+	[Key] com.apple.application-identifier
+	[Value]
+		[String] 2XV97FZ86G.com.bradcowdrey.cowdreypdf
+	[Key] com.apple.developer.team-identifier
+	[Value]
+		[String] 2XV97FZ86G
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.bookmarks.app-scope
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-write
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.print
+	[Value]
+		[Bool] true
+Info.plist:
+  "CFBundleIdentifier" => "com.bradcowdrey.cowdreypdf"
+  "CFBundleShortVersionString" => "2.2.2"
+  "CFBundleVersion" => "30.1"
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSApplicationCategoryType" => "public.app-category.productivity"
+  "LSMinimumSystemVersion" => "11.0"
+x86_64 arm64
+productbuild: Adding component at /Users/runner/work/cowdrey-pdf/cowdrey-pdf/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.PDF.app
+productbuild: Signing product with identity "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)" from keychain /Users/runner/work/_temp/mas.keychain-db
+productbuild: Adding certificate "Apple Worldwide Developer Relations Certification Authority"
+productbuild: Adding certificate "Apple Root CA"
+productbuild: Wrote product to /Users/runner/work/_temp/Cowdrey.PDF.pkg
+productbuild: Supported OS versions: [Min: 11.0, Before: None]
+Package "Cowdrey.PDF.pkg":
+   Status: signed by a developer certificate issued by Apple (Development)
+   Certificate Chain:
+    1. 3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)
+       Expires: 2027-12-23 20:08:09 +0000
+       SHA256 Fingerprint:
+           65 42 A5 49 42 39 12 6E 66 3B 01 7E 29 7D 84 19 B3 1E F5 02 13 56 
+           66 C9 3E 44 B6 0C 0A B2 30 6A
+       ------------------------------------------------------------------------
+    2. Apple Worldwide Developer Relations Certification Authority
+       Expires: 2030-02-20 00:00:00 +0000
+       SHA256 Fingerprint:
+           DC F2 18 78 C7 7F 41 98 E4 B4 61 4F 03 D6 96 D8 9C 66 C6 60 08 D4 
+           24 4E 1B 99 16 1A AC 91 60 1F
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C 
+           68 C5 BE 91 B5 A1 10 01 F0 24
+
+-rw-r--r--  1 runner  staff  34898353 Dec 23 20:25 /Users/runner/work/_temp/Cowdrey.PDF.pkg
+Running altool at path '/Applications/Xcode_26.6.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-23 20:26:13.862  INFO: [ContentDelivery.Uploader.BC8C50DC0] 
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+No errors validating archive at '/Users/runner/work/_temp/Cowdrey.PDF.pkg'.
+Running altool at path '/Applications/Xcode_26.6.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-23 20:27:37.368  INFO: [ContentDelivery.Uploader.750C50D80] 
+==========================================
+UPLOAD SUCCEEDED with no errors
+Delivery UUID: f054021d-95ce-4ad0-a428-081a965e2362
+Transferred 34898353 bytes in 1.123 seconds (31.1MB/s, 248.585Mbps)
+==========================================
+No errors uploading archive at '/Users/runner/work/_temp/Cowdrey.PDF.pkg'.
+Waiting for App Store Connect to list macOS build 30.1…
+Waiting for App Store Connect to list macOS build 30.1…
+Waiting for App Store Connect to list macOS build 30.1…
+App Store Connect lists macOS build 30.1 of 2.2.2: VALID, uploaded 2026-12-23T12:28:12-08:00
+App: Cowdrey.PDF Editor (6834950576), version 2.2.2
+macOS App Store version 2.2.2: PREPARE_FOR_SUBMISSION
+
+Mac App Store listing for Cowdrey.PDF 2.2.2
+State now: iOS App Store version 2.2.2 is PREPARE_FOR_SUBMISSION
+State now: macOS App Store version 2.2.2 is PREPARE_FOR_SUBMISSION
+[OK] macOS: version number and copyright — 2.2.2
+[OK] macOS: build, newest processed Mac upload of this version — build 30.1
+[OK] macOS: description, keywords, promotional text, URLs
+[OK] macOS: What's New
+[OK] macOS: App Review contact and notes — Bradley Cowdrey, legal@bradcowdrey.com, notes; phone already set
+[OK] macOS: screenshots APP_DESKTOP — 6 already uploaded
