@@ -1,0 +1,29 @@
+12-23 20:40:17.221   354   354 I netd    : tetherGetStats() -> {[]} <0.60ms>
+12-23 20:40:18.257   354   354 I netd    : tetherGetStats() -> {[]} <2.24ms>
+12-23 20:40:18.278   552  1028 D ConnectivityService: requestNetwork for uid/pid:10145/17546 activeRequest: null callbackRequest: 156 [NetworkRequest [ REQUEST id=157, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-23 20:40:18.289   552   834 D ConnectivityService: NetReassign [157 : null → 104] [c 0] [a 0] [i 1]
+12-23 20:40:18.290   552   834 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+12-23 20:40:18.318   552   573 D ConnectivityService: requestNetwork for uid/pid:10145/17546 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-23 20:40:18.320   552   834 D ConnectivityService: NetReassign [160 : null → 104] [c 0] [a 0] [i 1]
+12-23 20:40:18.321   552   834 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-23 20:40:19.520   354   354 I netd    : tetherGetStats() -> {[]} <0.30ms>
+12-23 20:40:20.631   552   573 D ConnectivityService: requestNetwork for uid/pid:10145/17546 activeRequest: null callbackRequest: 162 [NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-23 20:40:20.632   552   834 D ConnectivityService: NetReassign [163 : null → 104] [c 0] [a 0] [i 1]
+12-23 20:40:20.633   552   834 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-23 20:40:21.186   354   354 I netd    : tetherGetStats() -> {[]} <1.92ms>
+12-23 20:40:21.250   552   834 D ConnectivityService: releasing NetworkRequest [ REQUEST id=157, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ] (release request)
+12-23 20:40:21.250   552   834 D ConnectivityService: releasing NetworkRequest [ REQUEST id=163, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ] (release request)
+12-23 20:40:21.252   552   834 D ConnectivityService: releasing NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.android.chrome UnderlyingNetworks: Null] ] (release request)
+12-23 20:40:25.583   354   354 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-23 20:40:27.395   354   354 I netd    : tetherGetStats() -> {[]} <0.28ms>
+12-23 20:40:28.899   354   354 I netd    : tetherGetStats() -> {[]} <0.25ms>
+12-23 20:40:31.169   354   354 I netd    : tetherGetStats() -> {[]} <0.41ms>
+12-23 20:40:32.210   354   354 I netd    : tetherGetStats() -> {[]} <14.79ms>
+12-23 20:40:36.345   354   354 I netd    : tetherGetStats() -> {[]} <4.35ms>
+12-23 20:40:38.174   354   354 I netd    : tetherGetStats() -> {[]} <0.37ms>
+12-23 20:40:38.254   552  1918 D ConnectivityService: requestNetwork for uid/pid:10168/15334 activeRequest: null callbackRequest: 165 [NetworkRequest [ REQUEST id=166, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10168 RequestorUid: 10168 RequestorPkg: com.google.android.apps.photos UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-23 20:40:38.267   552   834 D ConnectivityService: NetReassign [166 : null → 104] [c 0] [a 0] [i 13]
+12-23 20:40:39.203   354   354 I netd    : tetherGetStats() -> {[]} <14.38ms>
+12-23 20:40:39.208   552   834 D ConnectivityService: releasing NetworkRequest [ REQUEST id=63, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10143 RequestorUid: 10143 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ] (release request)
+12-23 20:40:44.215   354   354 I netd    : tetherGetStats() -> {[]} <5.66ms>
+12-23 20:40:47.757   354   354 I netd    : tetherGetStats() -> {[]} <22.57ms>

@@ -1,0 +1,400 @@
+12-23 20:40:34.081 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:34.081 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:34.125 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 20:40:34.125 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name p01
+12-23 20:40:34.125 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name p23
+12-23 20:40:34.125 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-23 20:40:34.225 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:34.225 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:34.280 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 20:40:34.280 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:34.280 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name locations
+12-23 20:40:34.321 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:34.321 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:34.321 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:34.366 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:34.366 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:34.366 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:34.442 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-23 20:40:34.442 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-23 20:40:34.443 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name color
+12-23 20:40:34.576 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:34.576 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:34.576 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name texSubset
+12-23 20:40:34.649 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:34.649 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:34.649 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:35.278 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:35.279 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:35.364 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:35.364 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:35.456 17910 17910 W Tauri/Console: File: http://tauri.localhost/vendor/pdfjs-dist/legacy/build/pdf.min.js - Line 24 - Msg: Warning: Cannot load system font: Helvetica-Bold, installing it could help to improve PDF rendering.
+12-23 20:40:35.458 17910 17910 W Tauri/Console: File: http://tauri.localhost/vendor/pdfjs-dist/legacy/build/pdf.min.js - Line 24 - Msg: Warning: Cannot load system font: Helvetica, installing it could help to improve PDF rendering.
+12-23 20:40:35.750 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:35.750 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:35.750 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:35.996 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:35.996 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:36.057 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:36.057 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:36.128 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:36.128 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:36.128 17910 17935 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:36.331   552  1918 I ActivityManager: Force stopping com.bradcowdrey.cowdreypdf appid=10210 user=0: from pid 18073
+12-23 20:40:36.334   552  1918 I ActivityManager: Killing 17910:com.bradcowdrey.cowdreypdf/u0a210 (adj 0): stop com.bradcowdrey.cowdreypdf due to from pid 18073
+12-23 20:40:36.348   552  1918 W ActivityTaskManager: Force removing ActivityRecord{e1b2105 u0 com.bradcowdrey.cowdreypdf/.MainActivity t11 f}}: app died, no saved state
+12-23 20:40:36.349 17953 17953 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 20:40:36.349   914   960 V WindowManagerShell: Transition requested (#103): android.os.BinderProxy@d3cf35c TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} numActivities=0 lastActiveTime=928451 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a41d665} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 103 }
+12-23 20:40:36.359   552  1918 I ActivityManager: Killing 17953:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a210i5 (adj 0): isolated not needed
+12-23 20:40:36.368   552  1916 I ImeTracker: com.bradcowdrey.cowdreypdf:953998cf: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-23 20:40:36.368   552  1916 I ImeTracker: com.bradcowdrey.cowdreypdf:953998cf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 20:40:36.368   552  1918 I AppsFilter: interaction: PackageSetting{c2e4831 com.android.microdroid.empty_payload/10206} -> PackageSetting{57a5289 com.bradcowdrey.cowdreypdf/10210} BLOCKED
+12-23 20:40:36.369   552   647 V ActivityManager: Got obituary of 17910:com.bradcowdrey.cowdreypdf
+12-23 20:40:36.376   552  1829 I WindowManager: WIN DEATH: Window{722dee0 u0 com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity}
+12-23 20:40:36.377   552  1829 W InputManager-JNI: Input channel object '722dee0 com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 20:40:36.396   552   580 W ActivityTaskManager: Unable to send transaction to client proc com.bradcowdrey.cowdreypdf: no app thread
+12-23 20:40:36.415   552   863 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10210 package com.bradcowdrey.cowdreypdf isStopped true
+12-23 20:40:36.415  1097  1097 D CarrierSvcBindHelper: onHandleForceStop: [com.bradcowdrey.cowdreypdf]
+12-23 20:40:36.468   552   576 V WindowManager: Sent Transition (#103) createdAt=12-23 20:40:36.348 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} numActivities=0 lastActiveTime=928451 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{90ffe57 Task{47ac55a #11 type=standard A=10210:com.bradcowdrey.cowdreypdf}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 103 }
+12-23 20:40:36.468   552   576 V WindowManager:         {WCT{RemoteToken{90ffe57 Task{47ac55a #11 type=standard A=10210:com.bradcowdrey.cowdreypdf}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0xa7cd3f1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-23 20:40:36.510   552  1026 W WindowManager: Exception thrown during dispatchAppVisibility Window{722dee0 u0 com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity EXITING}
+12-23 20:40:37.028   914   925 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk' with 2 weak references
+12-23 20:40:37.160  1497  1511 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk' with 1 weak references
+12-23 20:40:37.994 18091 18091 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:40:37.998 18091 18091 I AndroidRuntime: Using default boot image
+12-23 20:40:37.998 18091 18091 I AndroidRuntime: Leaving lock profiling enabled
+12-23 20:40:38.086 18091 18091 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 20:40:38.118 18091 18091 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-23 20:40:38.118 18091 18091 W Monkey  : args: [-p, com.bradcowdrey.cowdreypdf, -c, android.intent.category.LAUNCHER, 1]
+12-23 20:40:38.118 18091 18091 W Monkey  :  arg: "com.bradcowdrey.cowdreypdf"
+12-23 20:40:38.119 18091 18091 W Monkey  : data="com.bradcowdrey.cowdreypdf"
+12-23 20:40:38.140   552  1026 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 20:40:38.142   914   960 V WindowManagerShell: Transition requested (#104): android.os.BinderProxy@3db85ad TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} topActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} numActivities=1 lastActiveTime=934941 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@800d0e2} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{8c9fc73 com.bradcowdrey.cowdreypdf.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 104 }
+12-23 20:40:38.142   552   977 I AppsFilter: interaction: PackageSetting{c2e4831 com.android.microdroid.empty_payload/10206} -> PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} BLOCKED
+12-23 20:40:38.149  1169  1169 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=12, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity }
+12-23 20:40:38.175   552   863 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10210 package com.bradcowdrey.cowdreypdf isStopped false
+12-23 20:40:38.177 18091 18091 I AndroidRuntime: VM exiting with result code 0.
+12-23 20:40:38.195   552   589 I ActivityManager: Start proc 18104:com.bradcowdrey.cowdreypdf/u0a210 for next-top-activity {com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity}
+12-23 20:40:38.205 18104 18104 I drey.cowdreypdf: Late-enabling -Xcheck:jni
+12-23 20:40:38.244   552  1918 D CoreBackPreview: Window{b0f0ec6 u0 Splash Screen com.bradcowdrey.cowdreypdf}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bc5b8aa, mPriority=0, mIsAnimationCallback=false}
+12-23 20:40:38.296 18104 18104 I drey.cowdreypdf: Using CollectorTypeCMC GC.
+12-23 20:40:38.299 18104 18104 W drey.cowdreypdf: Unexpected CPU variant for x86: x86_64.
+12-23 20:40:38.299 18104 18104 W drey.cowdreypdf: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 20:40:38.391 18104 18104 W ziparchive: Unable to open '/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.dm': No such file or directory
+12-23 20:40:38.392 18104 18104 W ziparchive: Unable to open '/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.dm': No such file or directory
+12-23 20:40:38.392   552   576 V WindowManager: Sent Transition (#104) createdAt=12-23 20:40:38.136 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreypdf/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} topActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity} numActivities=1 lastActiveTime=934941 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{d9b1c4d Task{cdfc969 #12 type=standard A=10210:com.bradcowdrey.cowdreypdf}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{e38b302 com.bradcowdrey.cowdreypdf.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 104 }
+12-23 20:40:38.392   552   576 V WindowManager:         {WCT{RemoteToken{d9b1c4d Task{cdfc969 #12 type=standard A=10210:com.bradcowdrey.cowdreypdf}}} m=OPEN f=NONE leash=Surface(name=Task=12)/@0x8a16777 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-23 20:40:38.675 18104 18104 D nativeloader: Configuring clns-7 for other apk /data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/lib/x86_64:/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.bradcowdrey.cowdreypdf
+12-23 20:40:38.768 18104 18104 D nativeloader: Load /data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk!/lib/x86_64/libcowdrey_pdf_lib.so using ns clns-7 from class loader (caller=/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.apk!classes9.dex): ok
+12-23 20:40:38.807 18104 18104 W drey.cowdreypdf: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-23 20:40:38.852   552  1918 D CoreBackPreview: Window{747e0b2 u0 com.bradcowdrey.cowdreypdf/com.bradcowdrey.cowdreypdf.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2265380, mPriority=0, mIsAnimationCallback=false}
+12-23 20:40:39.036   552   576 W ziparchive: Unable to open '/data/app/~~c4Zaz1175AmgqRZ5l8oK7A==/com.bradcowdrey.cowdreypdf-HV_nC2NGnL3ySVIaFqt95w==/base.dm': No such file or directory
+12-23 20:40:39.043   552   576 I ActivityTaskManager: Displayed com.bradcowdrey.cowdreypdf/.MainActivity for user 0: +900ms
+12-23 20:40:39.075   552   647 D CoreBackPreview: Window{b0f0ec6 u0 Splash Screen com.bradcowdrey.cowdreypdf EXITING}: Setting back callback null
+12-23 20:40:39.076 18104 18104 W drey.cowdreypdf: Entry not found
+12-23 20:40:39.076   552  1918 W InputManager-JNI: Input channel object 'b0f0ec6 Splash Screen com.bradcowdrey.cowdreypdf (client)' was disposed without first being removed with the input manager!
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{7d9fcec com.android.cts.priv.ctsshim/10191} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d68c8b5 com.google.android.youtube/10167} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3c2cb4a com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{91d4abb com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5dffbd8 com.google.android.googlequicksearchbox/10144} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2a3b31 com.google.android.onetimeinitializer/10128} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{8ea5216 com.google.android.ext.shared/10119} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3cbd797 com.android.virtualmachine.res/10205} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f44fd84 com.android.managedprovisioning.auto_generated_rro_product__/10022} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{db6596d com.android.carrierconfig.auto_generated_rro_vendor__/10088} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d3179a2 com.google.android.server.deviceconfig.resources/10198} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{66c5633 com.android.systemui.emulation.pixel_3_xl/10044} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{cd66df0 com.android.systemui.emulation.pixel_4_xl/10075} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{46c1f69 com.android.systemui.emulation.pixel_fold/10020} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{7d18dee com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{18c228f com.android.simappdialog.auto_generated_rro_product__/10031} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4cc791c com.android.htmlviewer/10115} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f9e4925 com.google.android.health.connect.backuprestore/10204} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{84c9afa com.android.systemui.auto_generated_rro_product__/10040} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{73258ab com.google.android.apps.messaging/10135} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{6b60b08 com.google.android.soundpicker/10163} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{30f52a1 com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2396cc6 com.google.android.configupdater/10136} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{8bbd487 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{a24cfb4 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{22d77dd com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{9cf8f52 com.android.internal.emulation.pixel_8_pro/10051} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{6773223 com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c193320 com.android.internal.emulation.pixel_3a/10007} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f0eb4d9 com.android.internal.emulation.pixel_4a/10049} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d334e9e com.android.internal.emulation.pixel_6a/10077} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d00cd7f com.android.internal.emulation.pixel_7a/10070} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{72e614c com.android.internal.emulation.pixel_8a/10006} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d2cc595 com.google.android.overlay.googlewebview/10048} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{681b6aa com.google.android.apps.safetyhub/10129} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c5ec29b com.google.android.hotspot2.osulogin/10194} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2864638 com.android.simappdialog/10122} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3e12611 com.android.internal.display.cutout.emulation.hole/10056} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{29c9376 com.android.internal.display.cutout.emulation.tall/10005} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4dced77 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3758de4 com.android.camera2/10156} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{ca1124d com.android.internal.ranchu.commonoverlay/10053} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{8b67102 com.android.systemui.auto_generated_rro_vendor__/10090} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5a8ea13 com.google.android.deskclock/10148} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{defa450 com.android.internal.systemui.navbar.twobutton/10002} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{8f98649 com.google.android.as/10137} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e9e9b4e com.google.android.gm/10162} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{92e146f com.android.compos.payload/10201} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{fb2b57c com.android.systemui.emulation.pixel_3/10025} BLOCKED
+12-23 20:40:39.124   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c4b3e05 com.android.systemui.emulation.pixel_4/10039} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5cd1e5a com.android.systemui.emulation.pixel_5/10076} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{b31888b com.android.systemui.emulation.pixel_6/10047} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{233ad68 com.android.systemui.emulation.pixel_7/10032} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{546b581 com.android.systemui.emulation.pixel_8/10054} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d2ec626 com.android.systemui.emulation.pixel_9/10037} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4ae2267 com.android.printspooler/10127} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f4a3814 com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{32828bd com.android.dreams.basic/10114} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3b11eb2 com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{9707e03 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{49cc180 com.google.android.as.oss/10131} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2b393b9 com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{78e73fe com.android.internal.emulation.pixel_9_pro_fold/10057} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{372f75f com.google.android.devicelockcontroller/10184} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{1cc75ac com.google.android.dialer/10130} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{ef0b275 com.android.internal.emulation.pixel_3/10014} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e59d20a com.android.internal.emulation.pixel_4/10055} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{7f9aa7b com.android.internal.emulation.pixel_5/10061} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d614098 com.android.internal.emulation.pixel_6/10024} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{1a700f1 com.android.internal.emulation.pixel_7/10019} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{1cb04d6 com.android.internal.emulation.pixel_8/10030} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{26e7357 com.android.internal.emulation.pixel_9/10058} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c75ce44 com.google.android.captiveportallogin/10118} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f99bb2d android.auto_generated_characteristics_rro/10050} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d4a9862 com.google.android.appsearch.apk/10196} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{fcedf3 com.android.musicfx/10094} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{faf6507 com.google.android.apps.docs/10158} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{37a7cde com.google.android.apps.maps/10152} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c83dd29 com.google.android.markup/10150} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{83dd8ae com.google.android.rkpdapp/10190} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{eee764f com.google.android.contacts/10161} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3aea1dc com.android.server.telecom.auto_generated_rro_product__/10038} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2d422e5 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{912d1ba com.google.android.overlay.googleconfig/10079} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4637af4 com.android.chrome/10145} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{a71ffc8 com.android.bips.auto_generated_rro_product__/10046} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{b290861 com.google.android.apps.customization.pixel/10149} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d0c4f86 com.google.android.tag/10099} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{61ce047 com.google.android.overlay.permissioncontroller/10062} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{48b5074 com.google.android.partnersetup/10133} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f8cc99d com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{cdde12 com.google.android.apps.nexuslauncher/10180} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{53d39e3 com.android.theme.font.notoserifsource/10045} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{b46ffe0 com.google.android.safetycenter.resources/10187} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{6716299 com.android.internal.display.cutout.emulation.waterfall/10042} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5a7c95e com.android.internal.systemui.navbar.transparent/10066} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{47f913f com.google.android.connectivity.resources/10189} BLOCKED
+12-23 20:40:39.125   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e4c3a0c com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{16c8f55 com.google.android.feedback/10173} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{fa31d6a com.google.android.printservice.recommendation/10121} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3993227 com.google.android.apps.photos/10168} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{ff45992 com.google.android.calendar/10164} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e88eaf8 com.google.android.documentsui/10097} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{bb3cbd1 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{84da636 com.android.systemui.emulation.pixel_6_pro/10035} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5786937 com.android.systemui.emulation.pixel_7_pro/10060} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{bddbea4 com.android.systemui.emulation.pixel_8_pro/10078} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{458540d com.android.systemui.emulation.pixel_9_pro/10023} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{245efc2 com.android.carrierconfig.auto_generated_rro_product__/10010} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{8e061d3 com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{18a2110 com.android.providers.partnerbookmarks/10113} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{432409 com.android.wallpaper.livepicker/10096} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{987460e com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2c5482f com.android.phone.auto_generated_rro_vendor__/10089} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d583e3c com.android.imsserviceentitlement/10138} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{ff0f7c5 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c75b51a com.google.android.healthconnect.controller/10203} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{768384b com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d890228 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4ee4b41 com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{9aa08e6 com.android.internal.emulation.pixel_fold/10013} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{4000e27 com.android.bookmarkprovider/10111} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{18018d4 com.google.android.overlay.pixelconfigcommon/10004} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3135a7d com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e7dcd72 com.android.systemui.emulation.pixel_3a/10074} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{85565c3 com.android.systemui.emulation.pixel_4a/10043} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{92fee40 com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{9802179 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2574ebe com.android.systemui.emulation.pixel_8a/10069} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{e1e9b1f com.google.android.settings.intelligence/10140} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{38808f2 com.google.android.projection.gearhead/10134} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f45ae6c com.google.android.uwb.resources/10202} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{d1bb43 com.android.cts.ctsshim/10192} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f585c35 com.google.android.wifi.resources/10193} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{ab598ca com.google.android.wifi.dialog/10195} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{a1bca3b com.android.wallpaper/10177} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c2e4831 com.android.microdroid.empty_payload/10206} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{a154558 com.google.android.apps.wallpaper/10176} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3f86b1 com.google.android.odad/10132} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{3fc7796 com.android.settings.auto_generated_rro_product__/10072} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{2f2cf17 com.android.systemui.emulation.pixel_9_pro_xl/10027} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{f455f04 com.android.companiondevicemanager.auto_generated_characteristics_rro/10059} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{494dced com.android.internal.systemui.navbar.gestural/10034} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{b007722 com.google.android.apps.youtube.music/10154} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{9cb45b3 com.android.bluetoothmidiservice/10116} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{63b6770 com.android.storagemanager.auto_generated_rro_product__/10018} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{16f5ae9 com.google.android.cellbroadcastreceiver/10199} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{352e36e com.android.phone.auto_generated_rro_product__/10009} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{aa8a0f com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{5478a9c android.auto_generated_rro_product__/10003} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{c59bca5 com.google.android.inputmethod.latin/10157} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{64dc87a android.auto_generated_rro_vendor__/10087} BLOCKED
+12-23 20:40:39.126   552   647 I AppsFilter: interaction: PackageSetting{16bab1c com.bradcowdrey.cowdreypdf/10210} -> PackageSetting{a8fb82b com.google.android.apps.restore/10139} BLOCKED
+12-23 20:40:39.224 18104 18104 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~zYQJlxzvVpBJaqccNkmjrg==/com.google.android.webview-sS-y7zyw4lFZMSjKdcERQg==/WebViewGoogle.apk): ok
+12-23 20:40:39.250 18104 18144 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-23 20:40:39.251 18104 18144 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.bradcowdrey.cowdreypdf/app_webview/variations_seed_new"
+12-23 20:40:39.251 18104 18128 I RustStdoutStderr: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-23 20:40:39.293 18104 18160 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-23 20:40:39.295 18104 18128 I RustStdoutStderr: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-23 20:40:39.298   552   647 I ActivityManager: Start proc 18147:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.bradcowdrey.cowdreypdf/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 20:40:39.345 18147 18147 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 20:40:39.470   552   681 I ImeTracker: com.bradcowdrey.cowdreypdf:1511327b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 20:40:39.471   552   681 I ImeTracker: com.bradcowdrey.cowdreypdf:1511327b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 20:40:39.473 18147 18177 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-23 20:40:39.551  1327  1327 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreypdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-23 20:40:39.552   552   647 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreypdf and userId: 0
+12-23 20:40:39.834 18147 18177 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-23 20:40:39.893 18104 18115 I drey.cowdreypdf: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 20:40:39.899 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:39.930 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:39.931 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:39.931 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:39.987 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:39.987 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:39.987 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12-23 20:40:40.042 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:40.043 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:40.089 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:40.089 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:40.089 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:40.132 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:40.132 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:40.132 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:40.172 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:40.172 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:40.253 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:40.253 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:40.308 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:40.309 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:40.392 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: systemBars
+12-23 20:40:40.393 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: insets
+12-23 20:40:40.393 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: appInfo
+12-23 20:40:40.481 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name pts01Attr
+12-23 20:40:40.482 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name pts23Attr
+12-23 20:40:40.482 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name argsAttr
+12-23 20:40:40.495 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: takeSharedFiles
+12-23 20:40:40.522 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: systemBars
+12-23 20:40:40.523 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:40.537 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:40.611 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:40.618 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name localrect
+12-23 20:40:41.034 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 8 name color
+12-23 20:40:41.175 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:41.175 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:41.175 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inEllipseOffset
+12-23 20:40:41.175 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name inEllipseRadii
+12-23 20:40:41.273 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:41.273 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:41.273 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:41.305 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-23 20:40:41.305 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name p01
+12-23 20:40:41.305 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name p23
+12-23 20:40:41.305 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-23 20:40:41.403 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:41.403 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:41.458 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-23 20:40:41.458 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:41.458 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name locations
+12-23 20:40:41.498 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:41.498 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:41.498 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:41.538 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:41.538 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:41.538 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:41.603 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-23 20:40:41.603 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-23 20:40:41.604 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name color
+12-23 20:40:41.721 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:41.722 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:41.723 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name texSubset
+12-23 20:40:41.791 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:41.791 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:41.791 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:42.365 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:42.371 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:42.451 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:42.451 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:42.547 18104 18104 W Tauri/Console: File: http://tauri.localhost/vendor/pdfjs-dist/legacy/build/pdf.min.js - Line 24 - Msg: Warning: Cannot load system font: Helvetica-Bold, installing it could help to improve PDF rendering.
+12-23 20:40:42.580 18104 18104 W Tauri/Console: File: http://tauri.localhost/vendor/pdfjs-dist/legacy/build/pdf.min.js - Line 24 - Msg: Warning: Cannot load system font: Helvetica, installing it could help to improve PDF rendering.
+12-23 20:40:42.818 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:42.818 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:42.818 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:42.937 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:42.983 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:42.983 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:43.047 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.047 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:43.128 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.128 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:43.128 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-23 20:40:43.278 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:43.278 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:43.278 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inQuadEdge
+12-23 20:40:43.333 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-23 20:40:43.333 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-23 20:40:43.333 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-23 20:40:43.360 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.360 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:43.446 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.446 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-23 20:40:43.541 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.541 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:43.586 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.586 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:43.683 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-23 20:40:43.683 18104 18128 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-23 20:40:44.127 18104 18246 D ProfileInstaller: Installing profile for com.bradcowdrey.cowdreypdf
+12-23 20:40:44.158 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: ttsAvailable
+12-23 20:40:44.574  1327  1327 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreypdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-23 20:40:44.590   552  1913 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreypdf and userId: 0
+12-23 20:40:44.649 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: systemBars
+12-23 20:40:44.721 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:44.809 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:45.032 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:45.049 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:47.487 18104 18104 V Tauri/Plugin: Tauri plugin: pluginId: sharekit, command: systemBars
+12-23 20:40:47.530  1327  1327 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreypdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-23 20:40:47.532   552   647 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreypdf and userId: 0
+12-23 20:40:47.534 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:47.557 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:47.584 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:47.590 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:49.158   552   661 D ActivityManager: freezing 2740 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 20:40:49.831 18104 18118 W drey.cowdreypdf: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~zYQJlxzvVpBJaqccNkmjrg==/com.google.android.webview-sS-y7zyw4lFZMSjKdcERQg==/WebViewGoogle.apk' with 2 weak references
+12-23 20:40:49.832 18104 18118 W drey.cowdreypdf: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-23 20:40:49.921 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-23 20:40:49.933 18147 18177 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
